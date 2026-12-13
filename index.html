@@ -149,6 +149,9 @@ td.g{font:24px var(--pop);letter-spacing:.15em}
 .memo span.x{opacity:.25;text-decoration:line-through}
 .memo span.o{background:var(--lemon);color:#3b2350}
 .memo span.cur{outline:3px dashed var(--soda);outline-offset:2px}
+.go{text-align:center;font-weight:900;margin:4px 0 0}
+.go.ready{font:22px/1.6 var(--pop);background:var(--lemon);color:#3b2350;border-radius:99px;padding:4px 22px;width:fit-content;margin:6px auto 0;animation:hop .6s ease-in-out infinite}
+.ready-row{text-align:center;margin:12px 0 0}
 .rules{margin-top:14px;font-size:14px;font-weight:700;color:var(--mute)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -840,11 +843,17 @@ const hb = {
     const s = S, m = me(), o = 1 - m;
     if (s.gid !== hbGid) { hbGid = s.gid; hbInp = ''; hbMine = ''; hbMsg = ''; hbMemo = Array(10).fill(0); hbMemoCur = -1; }
     let st = '';
-    if (s.ph === 'set') st = s.ready[m] ? 'あいてが秘密の数字を決めるのを待っています…' : '秘密の3桁を決めてください（同じ数字は使えません）';
+    if (s.ph === 'set') st = s.ready[m] ? `あなたの数字は <span class="secret">${esc(hbMine || '???')}</span> に決まりました。あいてを待っています…` : '秘密の3桁を決めてください（同じ数字は使えません）';
     else if (s.ph === 'play') st = s.turn === m ? (s.last ? 'あなたの番（最後のチャンス！）' : 'あなたの番：あいての数字を予想しよう') : `${chip(o)} が予想中…` + (s.last ? '（あいては最後のチャンス）' : '');
     else st = s.win === 'draw' ? '引き分け！' : s.win === m ? '<span class="hop">あなたの勝ち！</span>' : chip(s.win, true) + ' の勝ち';
     const active = (s.ph === 'set' && !s.ready[m]) || (s.ph === 'play' && s.turn === m);
-    const digits = active ? `<div class="digits">${[0, 1, 2].map(i => `<span class="${i === hbInp.length && hbMemoCur < 0 ? 'cur' : ''}">${esc(hbInp[i] || '')}</span>`).join('')}</div>` : '';
+    let digits = active ? `<div class="digits">${[0, 1, 2].map(i => `<span class="${i === hbInp.length && hbMemoCur < 0 ? 'cur' : ''}">${esc(hbInp[i] || '')}</span>`).join('')}</div>` : '';
+    if (active) digits += hbMemoCur >= 0
+      ? `<p class="go">メモに印を付けています。<kbd>Tab</kbd> で入力に戻る</p>`
+      : hbInp.length === 3
+        ? `<p class="go ready"><kbd>Enter</kbd> を押して${s.ph === 'set' ? '決定' : '予想する'}！</p>`
+        : `<p class="go">数字キーで3つ入れて、<kbd>Enter</kbd> で${s.ph === 'set' ? '決定' : '予想'}</p>`;
+    if (s.ph === 'set') digits += `<p class="ready-row">${[0, 1].map(p => `${chip(p, !!s.ready[p])} ${s.ready[p] ? '<b>決めた！</b>' : '<span class="sub">考え中…</span>'}`).join('　　')}</p>`;
     const table = (rows) => rows.length ? `<table><thead><tr><th>回</th><th>予想</th><th>ヒット</th><th>ブロー</th></tr></thead><tbody>${rows.map((r, i) => `<tr><td>${i + 1}</td><td class="g">${esc(r.g)}</td><td class="hit">${r.h}</td><td class="blow">${r.b}</td></tr>`).join('')}</tbody></table>` : '<p class="sub">まだ予想していません</p>';
     const memo = `<div class="memo">${hbMemo.map((v, i) => `<span class="${v === 1 ? 'x' : v === 2 ? 'o' : ''}${i === hbMemoCur ? ' cur' : ''}">${i}</span>`).join('')}</div>`;
     const reveal = s.ph === 'over' ? `<p class="big">${chip(0)} <span class="secret">${esc(s.reveal[0])}</span>　${chip(1)} <span class="secret">${esc(s.reveal[1])}</span>　<kbd>Enter</kbd> でもう一度</p>` : '';
@@ -859,22 +868,30 @@ const hb = {
   },
   key(e) {
     const s = S, m = me();
-    if (s.ph === 'over') { if (e.key === 'Enter') act({ k: 'again' }); return; }
+    /* 数字は、キーの位置（e.code）と全角数字のどちらからでも受け付ける。日本語入力がオンでも入るように */
+    const dm = /^(?:Digit|Numpad)(\d)$/.exec(e.code || '');
+    const fw = '０１２３４５６７８９'.indexOf(e.key);
+    const digit = dm ? dm[1] : /^\d$/.test(e.key) ? e.key : fw >= 0 ? String(fw) : null;
+    const enter = e.key === 'Enter' || e.code === 'Enter' || e.code === 'NumpadEnter';
+    if (s.ph === 'over') { if (enter) act({ k: 'again' }); return; }
     if (e.key === 'Tab') { e.preventDefault(); hbMemoCur = hbMemoCur < 0 ? 0 : -1; return render(); }
-    if (hbMemoCur >= 0) {
+    /* メモ中でも、数字と Enter は入力に使う（メモから自動で抜ける） */
+    if (hbMemoCur >= 0 && digit === null && !enter && e.key !== 'Backspace') {
       if (e.key === 'ArrowLeft') hbMemoCur = (hbMemoCur + 9) % 10;
       else if (e.key === 'ArrowRight') hbMemoCur = (hbMemoCur + 1) % 10;
-      else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); hbMemo[hbMemoCur] = (hbMemo[hbMemoCur] + 1) % 3; }
-      else if (/^\d$/.test(e.key)) hbMemoCur = +e.key;
+      else if (e.key === ' ') { e.preventDefault(); hbMemo[hbMemoCur] = (hbMemo[hbMemoCur] + 1) % 3; }
       return render();
     }
     const active = (s.ph === 'set' && !s.ready[m]) || (s.ph === 'play' && s.turn === m);
     if (!active) return;
-    if (/^\d$/.test(e.key)) {
-      if (hbInp.includes(e.key)) hbMsg = '同じ数字は使えません';
-      else if (hbInp.length < 3) { hbInp += e.key; hbMsg = ''; }
+    hbMemoCur = -1;
+    if (digit !== null) {
+      e.preventDefault();
+      if (hbInp.includes(digit)) hbMsg = '同じ数字は使えません';
+      else if (hbInp.length < 3) { hbInp += digit; hbMsg = ''; }
     } else if (e.key === 'Backspace') { hbInp = hbInp.slice(0, -1); hbMsg = ''; }
-    else if (e.key === 'Enter') {
+    else if (enter) {
+      e.preventDefault();
       if (hbInp.length !== 3) hbMsg = '3桁入れてください';
       else if (s.ph === 'set') { hbMine = hbInp; act({ k: 'set', v: hbInp }); hbInp = ''; }
       else { act({ k: 'guess', v: hbInp }); hbInp = ''; }
