@@ -6,151 +6,186 @@
 <title>ふたりでミニゲーム</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
-  --bg:light-dark(#fff3d6,#1c1813);--ink:light-dark(#1d1a16,#f6efe1);--card:light-dark(#ffffff,#2a241c);
-  --mute:light-dark(#6b6357,#b7ad9c);--line:light-dark(#1d1a16,#f6efe1);
-  --p1:#2563eb;--p2:#e5484d;--acc:#ffb020;--ok:#16a34a}
+  --bg:light-dark(#f1eaff,#211832);--dot:light-dark(#e4d8fb,#2b2040);
+  --ink:light-dark(#3b2350,#f4ecff);--mute:light-dark(#7a6890,#bfaed6);
+  --card:light-dark(#fffdfa,#2f2346);--line:light-dark(#3b2350,#0e0818);
+  --soda:#45bdf7;--soda-l:light-dark(#dcf3ff,#21405a);
+  --ichigo:#ff6f9f;--ichigo-l:light-dark(#ffe1ec,#55243a);
+  --lemon:#ffd84d;--lemon-l:light-dark(#fff3bd,#4d4320);
+  --lilac:light-dark(#e3d8ff,#3a2c58);
+  --pop:"Mochiy Pop One","Zen Maru Gothic",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;overflow-x:clip;min-height:100vh}
-header{background:var(--acc);color:#1d1a16;border-bottom:3px solid #1d1a16}
-header div{max-width:1100px;margin:auto;padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-header b{font-size:22px;font-weight:800;margin-inline-end:auto}
-#status{font-size:14px;background:#fff;border:2px solid #1d1a16;border-radius:99px;padding:2px 12px}
-main{max-width:1100px;margin:auto;padding:24px 16px 48px}
-h1{font-size:44px;line-height:1.1;margin:8px 0 12px;font-weight:800}
-h2{font-size:26px;margin:0;font-weight:800}
+body{margin:0;color:var(--ink);font:500 16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip;min-height:100vh;
+  background:radial-gradient(var(--dot) 18%,transparent 19%) 0 0/34px 34px,radial-gradient(var(--dot) 18%,transparent 19%) 17px 17px/34px 34px,var(--bg)}
+
+/* ヘッダー：お菓子の包み紙のふち */
+header{background:var(--lemon);color:#3b2350;position:relative;padding-bottom:6px}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-12px;height:14px;
+  background:radial-gradient(circle at 10px 0,var(--lemon) 9px,transparent 10px) 0 0/20px 14px repeat-x}
+header>div{max-width:1100px;margin:auto;padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.logo{font:24px/1.2 var(--pop);margin-inline-end:auto;display:flex;align-items:center;gap:8px}
+.logo svg{width:36px;height:32px}
+#status{font-weight:700;font-size:14px;background:#fffdfa;border-radius:99px;padding:4px 14px 4px 6px;display:flex;align-items:center;gap:6px}
+#status svg{width:26px;height:24px}
+main{max-width:1100px;margin:auto;padding:36px 16px 56px}
+
+h1{font:clamp(28px,4.6vw,52px)/1.2 var(--pop);word-break:keep-all;margin:0 0 14px;letter-spacing:.01em}
+h2{font:26px/1.3 var(--pop);margin:0}
 .sub{color:var(--mute);font-size:14px}
-kbd{display:inline-block;min-width:1.7em;padding:0 .4em;border:2px solid var(--line);border-bottom-width:4px;border-radius:6px;font:800 14px/1.5 inherit;text-align:center;background:var(--card);color:var(--ink)}
-button{font:800 18px/1.3 inherit;color:var(--ink);background:var(--card);border:3px solid var(--line);border-radius:14px;padding:14px 22px;cursor:pointer;box-shadow:4px 4px 0 var(--line);display:inline-flex;gap:10px;align-items:center}
-button:focus-visible,input:focus-visible{outline:4px solid var(--p1);outline-offset:3px}
-input{font:800 20px inherit;padding:10px 14px;border:3px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
-.row{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:18px 0}
-.panel{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:28px;box-shadow:6px 6px 0 var(--line)}
-.code{font-size:84px;font-weight:800;letter-spacing:.15em;line-height:1.1;color:var(--p1)}
-#in-code{font-size:48px;width:6.5em;letter-spacing:.2em;text-transform:uppercase;display:block;margin:10px 0}
-#url{width:min(520px,100%);font-size:15px}
-.msg{color:var(--p2);font-weight:800;min-height:1.5em}
+kbd{display:inline-block;min-width:1.8em;padding:0 .45em;border:2px solid var(--line);border-bottom-width:4px;border-radius:8px;font:700 14px/1.55 "Zen Maru Gothic",sans-serif;text-align:center;background:var(--card);color:var(--ink);vertical-align:1px}
+button{font:18px/1.3 var(--pop);color:#3b2350;background:var(--card);border:3px solid var(--line);border-radius:99px;padding:14px 26px 14px 16px;cursor:pointer;box-shadow:0 5px 0 var(--line);display:inline-flex;gap:10px;align-items:center}
+button kbd{border-color:#3b2350;background:#fffdfa;color:#3b2350}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+.b-soda{background:var(--soda)}.b-ichigo{background:var(--ichigo)}
+button:focus-visible,input:focus-visible{outline:4px dashed var(--soda);outline-offset:4px}
+input{font:700 20px "Zen Maru Gothic",sans-serif;padding:10px 16px;border:3px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink)}
+.row{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:22px 0}
+.panel{background:var(--card);border:3px solid var(--line);border-radius:28px;padding:32px;box-shadow:0 8px 0 var(--line);max-width:720px;margin:auto;text-align:center}
+.code{font:clamp(56px,12vw,96px)/1.1 var(--pop);letter-spacing:.18em;margin:6px 0 10px;color:var(--ink)}
+.code span{display:inline-block}
+.code span:nth-child(odd){color:var(--soda)}.code span:nth-child(even){color:var(--ichigo)}
+#in-code{font:44px var(--pop);width:6.2em;letter-spacing:.2em;text-transform:uppercase;display:block;margin:14px auto;text-align:center}
+#url{width:min(440px,100%);font-size:15px}
+.panel .row{justify-content:center}
+.msg{color:var(--ichigo);font-weight:900;min-height:1.6em;text-align:center}
+.wait{font-weight:700}
 .wait::after{content:"";animation:dots 1.2s steps(4) infinite}
 @keyframes dots{0%{content:""}25%{content:"・"}50%{content:"・・"}75%{content:"・・・"}}
-.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
-.hero svg{width:100%;height:auto}
-@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}h1{font-size:34px}.code{font-size:60px}}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;margin:20px 0}
-.card{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:16px;box-shadow:4px 4px 0 var(--line);transition:transform .1s}
-.card.sel{transform:translate(-3px,-3px);box-shadow:8px 8px 0 var(--acc);border-color:var(--acc)}
-.card h3{margin:8px 0 4px;font-size:20px;display:flex;gap:8px;align-items:center}
-.card p{margin:0;font-size:14px;color:var(--mute)}
-.card svg{width:100%;height:110px;display:block;border-radius:10px}
-.bar{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+
+/* ロビー */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:32px;align-items:center}
+.hero p{font-size:17px;max-width:34em}
+.hero svg{width:100%;height:auto;overflow:visible}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.hero svg{order:-1;max-width:420px;margin:auto}}
+
+/* メニュー：シールを貼ったノート */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px;margin:26px 0 18px}
+.card{border:3px solid var(--line);border-radius:24px;padding:14px 14px 18px;box-shadow:0 6px 0 var(--line);transition:transform .15s}
+.card:nth-child(1){background:var(--soda-l);transform:rotate(-1.5deg)}
+.card:nth-child(2){background:var(--lemon-l);transform:rotate(1deg)}
+.card:nth-child(3){background:var(--lilac);transform:rotate(-.8deg)}
+.card:nth-child(4){background:var(--ichigo-l);transform:rotate(1.4deg)}
+.card.sel{transform:rotate(0) translateY(-6px) scale(1.03);outline:5px solid var(--lemon);outline-offset:4px}
+.card h3{margin:10px 0 4px;font:19px/1.3 var(--pop);display:flex;gap:8px;align-items:center}
+.card p{margin:0;font-size:14px;font-weight:700;color:var(--mute)}
+.card>svg{width:100%;height:auto;aspect-ratio:2/1;display:block;border-radius:16px;border:3px solid var(--line)}
+
+/* ゲーム共通 */
+.bar{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
 .bar h2{margin-inline-end:auto}
-#g-score{font-size:28px;font-weight:800;display:flex;gap:12px;align-items:center}
-.s1{color:var(--p1)}.s2{color:var(--p2)}
-.chip{display:inline-block;padding:2px 12px;border-radius:99px;color:#fff;font-weight:800;font-size:15px}
-.chip.c1{background:var(--p1)}.chip.c2{background:var(--p2)}
+#g-score{font:30px/1 var(--pop);display:flex;gap:10px;align-items:center;background:var(--card);border:3px solid var(--line);border-radius:99px;padding:4px 16px 4px 6px}
+#g-score svg{width:40px;height:36px}
+#g-score .r{display:flex;align-items:center;gap:6px;flex-direction:row-reverse}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 12px 2px 4px;border-radius:99px;font:15px/1.4 var(--pop);color:#3b2350;vertical-align:middle}
+.chip svg{width:26px;height:24px}
+.chip.c1{background:var(--soda)}.chip.c2{background:var(--ichigo)}
 #stage{position:relative}
-canvas{width:100%;display:block;border:3px solid var(--line);border-radius:18px;background:#eaf6ff}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d1a16;color:#fff;padding:12px 20px;border-radius:12px;font-weight:800;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9;max-width:90vw}
+canvas{width:100%;display:block;border:3px solid var(--line);border-radius:28px;box-shadow:0 8px 0 var(--line)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#3b2350;color:#fff;padding:12px 22px;border-radius:99px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9;max-width:90vw}
 #toast.on{opacity:1}
-.big{font-size:30px;font-weight:800;text-align:center;margin:10px 0}
-/* typing */
-.ty{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:28px 20px;text-align:center;box-shadow:5px 5px 0 var(--line)}
-.ty .kj{font-size:40px;font-weight:800;line-height:1.3}
-.ty .kn{font-size:20px;color:var(--mute);margin:6px 0}
-.ty .kn i{font-style:normal;color:var(--ink);opacity:.35}
-.ty .rm{font:800 26px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.04em;word-break:break-all}
-.ty .rm span{color:var(--mute);opacity:.6}
-.ty .rm em{font-style:normal;color:var(--p1)}
-.ty.p2 .rm em{color:var(--p2)}
+.big{font:clamp(20px,3vw,28px)/1.4 var(--pop);text-align:center;margin:8px 0 14px}
+.hop{display:inline-block;animation:hop .45s ease-in-out 4}
+@keyframes hop{50%{transform:translateY(-14px) scale(1.08,.94)}}
+
+/* タイピング */
+.ty{background:var(--card);border:3px solid var(--line);border-radius:28px;padding:30px 20px;text-align:center;box-shadow:0 8px 0 var(--line)}
+.ty .kj{font:clamp(28px,5vw,42px)/1.3 var(--pop)}
+.ty .kn{font-size:19px;font-weight:700;color:var(--mute);margin:8px 0}
+.ty .kn i{font-style:normal;opacity:.35}
+.ty .rm{font:700 26px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.05em;word-break:break-all}
+.ty .rm span{color:var(--mute);opacity:.55}
+.ty .rm em{font-style:normal;color:var(--soda)}
+.ty.p2 .rm em{color:var(--ichigo)}
 .ty.shake{animation:shake .15s}
-@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-.prog{display:grid;grid-template-columns:5em minmax(0,1fr) 6em;gap:10px;align-items:center;margin:10px 0;font-weight:800}
-.prog div{height:18px;border:3px solid var(--line);border-radius:99px;overflow:hidden;background:var(--bg)}
-.prog div i{display:block;height:100%;transition:width .1s}
-.warn{background:var(--p2);color:#fff;border-radius:10px;padding:6px 12px;font-weight:800;display:inline-block}
-/* connect four */
-.c4wrap{max-width:min(560px,calc((100vh - 300px) * 7 / 6));margin:auto}
-.c4top,.c4{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.c4top{padding:0 12px;height:68px;align-items:end}
-.c4{background:#2b5fd9;border:3px solid var(--line);border-radius:18px;padding:12px;gap:8px}
-.cell{aspect-ratio:1;border-radius:50%;background:var(--bg);overflow:hidden;position:relative;box-shadow:inset 0 4px 0 rgba(0,0,0,.25)}
-.d{position:absolute;inset:0;border-radius:50%}
-.d1{background:radial-gradient(circle at 35% 35%,#6c9bff,var(--p1))}
-.d2{background:radial-gradient(circle at 35% 35%,#ff8f8f,var(--p2))}
-.d.w{box-shadow:0 0 0 5px var(--acc) inset;animation:pulse .6s ease-in-out infinite alternate}
-@keyframes pulse{to{filter:brightness(1.35)}}
-.d.fall{animation:fall .35s cubic-bezier(.5,0,.8,1.2)}
-@keyframes fall{from{transform:translateY(calc(var(--r) * -112% - 112%))}}
-.slot{aspect-ratio:1;border-radius:50%;position:relative}
-.slot.ghost{opacity:.35}
-.slot::after{content:"▼";position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);font-size:14px;color:var(--ink)}
-.slot:empty::after{content:none}
-/* hit & blow */
-.hb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.race{margin-top:26px;display:grid;gap:18px}
+.lane{display:grid;grid-template-columns:minmax(0,1fr) auto;white-space:nowrap;gap:14px;align-items:center;font-weight:700;color:var(--mute)}
+.track{position:relative;height:22px;border:3px solid var(--line);border-radius:99px;background:var(--card);margin-inline:22px}
+.track i{position:absolute;inset:0 auto 0 0;border-radius:99px;transition:width .12s}
+.track svg{position:absolute;top:50%;width:48px;height:44px;transform:translate(-50%,-56%);transition:left .12s}
+.warn{background:var(--ichigo);color:#3b2350;border-radius:12px;padding:6px 14px;font-weight:900;display:inline-block}
+
+/* 四目並べ */
+.c4wrap{max-width:min(540px,calc((100vh - 290px) * 7 / 6));margin:auto}
+.c4top,.c4{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.c4top{padding:0 14px;gap:8px;height:64px;align-items:end}
+.c4{background:#8c6fe0;border:3px solid var(--line);border-radius:26px;padding:14px;gap:8px;box-shadow:0 8px 0 var(--line)}
+.cell{aspect-ratio:1;border-radius:50%;background:var(--bg);position:relative;box-shadow:inset 0 5px 0 rgba(59,35,80,.25)}
+.d{position:absolute;inset:-4% -4% 0;background:center/contain no-repeat}
+.d1{background-image:var(--f1)}.d2{background-image:var(--f2)}
+.d1.w{background-image:var(--f1h)}.d2.w{background-image:var(--f2h)}
+.d.w{animation:hop .45s ease-in-out infinite}
+.d.fall{animation:fall .42s cubic-bezier(.45,0,.7,1.25)}
+@keyframes fall{0%{transform:translateY(calc(var(--r) * -112% - 112%))}80%{transform:scale(1.12,.86) translateY(6%)}}
+.slot{aspect-ratio:1;position:relative}
+.slot .d{inset:0}
+.slot.ghost{opacity:.4}
+
+/* 数字当て */
+.hb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
 @media(max-width:700px){.hb{grid-template-columns:minmax(0,1fr)}}
-.box{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:18px;box-shadow:4px 4px 0 var(--line)}
-.box h3{margin:0 0 8px;font-size:18px}
-.digits{display:flex;gap:10px;justify-content:center;margin:12px 0}
-.digits span{width:64px;height:78px;border:3px solid var(--line);border-radius:12px;display:grid;place-items:center;font:800 44px/1 ui-monospace,Menlo,monospace;background:var(--bg)}
-.digits span.cur{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc)}
+.box{border:3px solid var(--line);border-radius:26px;padding:18px;box-shadow:0 6px 0 var(--line)}
+.box.mine{background:var(--card)}.box.theirs{background:var(--lilac)}
+.box h3{margin:0 0 10px;font:17px/1.5 var(--pop);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.digits{display:flex;gap:12px;justify-content:center;margin:10px 0}
+.digits span{width:66px;height:80px;border:3px solid var(--line);border-radius:20px;display:grid;place-items:center;font:44px/1 var(--pop);background:var(--card);box-shadow:0 5px 0 var(--line)}
+.digits span.cur{background:var(--lemon);color:#3b2350}
 table{width:100%;border-collapse:collapse;font-size:17px}
-th,td{padding:6px 8px;border-bottom:2px solid color-mix(in srgb,var(--line) 15%,transparent);text-align:center}
+th,td{padding:6px 8px;text-align:center}
+tbody tr:nth-child(odd){background:color-mix(in srgb,var(--lilac) 60%,transparent)}
+.theirs tbody tr:nth-child(odd){background:color-mix(in srgb,var(--card) 50%,transparent)}
 th{font-size:13px;color:var(--mute)}
-td.g{font:800 22px ui-monospace,Menlo,monospace;letter-spacing:.15em}
-.hit{color:var(--p2);font-weight:800}.blow{color:var(--p1);font-weight:800}
+td.g{font:24px var(--pop);letter-spacing:.15em}
+.hit,.blow{font:20px var(--pop)}
+.hit{color:light-dark(#d93570,#ff8fb5)}.blow{color:light-dark(#1782c4,#8fd8ff)}
+.secret{font-family:var(--pop);letter-spacing:.12em;background:var(--lemon);color:#3b2350;border-radius:8px;padding:0 6px}
 .memo{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px}
-.memo span{width:34px;height:34px;display:grid;place-items:center;border:2px solid var(--line);border-radius:8px;font-weight:800}
+.memo span{width:36px;height:36px;display:grid;place-items:center;border:2px solid var(--line);border-radius:12px;font:16px var(--pop);background:var(--card)}
 .memo span.x{opacity:.25;text-decoration:line-through}
-.memo span.o{background:var(--acc);color:#1d1a16}
+.memo span.o{background:var(--lemon);color:#3b2350}
+.memo span.cur{outline:3px dashed var(--soda);outline-offset:2px}
+.rules{margin-top:14px;font-size:14px;font-weight:700;color:var(--mute)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header><div><b>ふたりでミニゲーム</b><span id="status">未接続</span></div></header>
+<header><div><span class="logo" id="logo">ふたりでミニゲーム</span><span id="status">まだつながっていません</span></div></header>
 <main>
 <section id="lobby">
   <div id="lb-start" class="hero">
     <div>
-      <h1>2台のPCで、<br>キーボードだけで対戦。</h1>
-      <p>片方が部屋を作り、もう片方がルームコードを入れるとつながります。ホッケー、タイピング、四目並べ、数字当ての4つが遊べます。</p>
+      <h1>ソーダといちごの<br>ふたりでミニゲーム</h1>
+      <p>2台のPCをつないで、キーボードだけで遊べるミニゲーム集です。どちらかが部屋を作り、もう片方がルームコードを入れるとつながります。</p>
       <div class="row">
-        <button id="b-create"><kbd>1</kbd>部屋を作る</button>
-        <button id="b-join"><kbd>2</kbd>部屋に入る</button>
+        <button id="b-create" class="b-soda"><kbd>1</kbd>部屋を作る</button>
+        <button id="b-join" class="b-ichigo"><kbd>2</kbd>部屋に入る</button>
       </div>
-      <p class="sub">数字キーの 1 か 2 を押してください。</p>
+      <p class="sub">キーボードの 1 か 2 を押してください。</p>
     </div>
-    <svg viewBox="0 0 400 300" aria-hidden="true">
-      <rect x="10" y="40" width="170" height="120" rx="14" fill="#fff" stroke="#1d1a16" stroke-width="5"/>
-      <rect x="220" y="40" width="170" height="120" rx="14" fill="#fff" stroke="#1d1a16" stroke-width="5"/>
-      <circle cx="60" cy="100" r="22" fill="#2563eb"/><circle cx="130" cy="100" r="10" fill="#1d1a16"/>
-      <circle cx="340" cy="100" r="22" fill="#e5484d"/><circle cx="270" cy="100" r="10" fill="#1d1a16"/>
-      <rect x="0" y="170" width="190" height="26" rx="6" fill="#1d1a16"/><rect x="210" y="170" width="190" height="26" rx="6" fill="#1d1a16"/>
-      <g fill="#ffb020"><rect x="14" y="205" width="160" height="70" rx="10"/><rect x="226" y="205" width="160" height="70" rx="10"/></g>
-      <g fill="#1d1a16"><rect x="26" y="216" width="20" height="16" rx="3"/><rect x="52" y="216" width="20" height="16" rx="3"/><rect x="78" y="216" width="20" height="16" rx="3"/><rect x="104" y="216" width="20" height="16" rx="3"/><rect x="130" y="216" width="32" height="16" rx="3"/><rect x="40" y="246" width="100" height="16" rx="3"/>
-      <rect x="238" y="216" width="20" height="16" rx="3"/><rect x="264" y="216" width="20" height="16" rx="3"/><rect x="290" y="216" width="20" height="16" rx="3"/><rect x="316" y="216" width="20" height="16" rx="3"/><rect x="342" y="216" width="32" height="16" rx="3"/><rect x="252" y="246" width="100" height="16" rx="3"/></g>
-      <path d="M185 100 q15 -40 30 0" fill="none" stroke="#1d1a16" stroke-width="4" stroke-dasharray="6 6"/>
-    </svg>
+    <div id="hero-art"></div>
   </div>
   <div id="lb-host" class="panel" hidden>
-    <p>ルームコード</p>
-    <div class="code" id="code">----</div>
-    <p>相手にこのコードを伝えるか、下の URL を送ってください。</p>
-    <div class="row"><input id="url" readonly aria-label="共有用URL"><button id="b-copy"><kbd>C</kbd>URLをコピー</button></div>
-    <p class="wait" id="host-wait">相手を待っています</p>
-    <p class="sub"><kbd>Esc</kbd> 戻る</p>
+    <p class="wait" id="host-wait">あいてを待っています</p>
+    <div class="code" id="code">····</div>
+    <p>このルームコードをあいてに伝えるか、下の URL を送ってください。</p>
+    <div class="row"><input id="url" readonly aria-label="共有用URL"><button id="b-copy" class="b-lemon" style="background:var(--lemon)"><kbd>C</kbd>URLをコピー</button></div>
+    <p class="sub"><kbd>Esc</kbd> 最初の画面に戻る</p>
   </div>
   <div id="lb-join" class="panel" hidden>
-    <label for="in-code">相手の画面に出ているルームコード（4文字）</label>
+    <label for="in-code"><b>あいての画面に出ているルームコード（4文字）</b></label>
     <input id="in-code" maxlength="4" autocomplete="off" spellcheck="false">
-    <p class="sub"><kbd>Enter</kbd> 接続　<kbd>Esc</kbd> 戻る</p>
+    <p class="sub"><kbd>Enter</kbd> つなぐ　<kbd>Esc</kbd> 最初の画面に戻る</p>
   </div>
   <p id="lb-msg" class="msg"></p>
 </section>
 
 <section id="menu" hidden>
-  <h2>遊ぶゲームを選ぶ</h2>
+  <h2>なにして遊ぶ？</h2>
   <div id="cards" class="cards"></div>
   <p class="sub">数字キーの <kbd>1</kbd>〜<kbd>4</kbd>、または <kbd>←</kbd><kbd>→</kbd> で選んで <kbd>Enter</kbd>。どちらのPCからでも選べます。</p>
 </section>
@@ -168,35 +203,71 @@ td.g{font:800 22px ui-monospace,Menlo,monospace;letter-spacing:.15em}
 {
 const PREFIX = 'futari-minigame-v1-';
 const ABC = 'ACDEFGHJKLMNPQRTUVWXY346789';
-const NAMES = ['あお', 'あか'];
+const NAMES = ['ソーダ', 'いちご'];
+const COL = ['#45bdf7', '#ff6f9f'], BODY = ['#8fd8ff', '#ff9cbe'], PLUM = '#3b2350';
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const rnd = n => Math.floor(Math.random() * n);
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
+/* ---------- キャラクター（おもち） ---------- */
+function face(p, happy = false) {
+  const extra = p === 0
+    ? `<circle cx="48" cy="9" r="4" fill="#fff" stroke="${PLUM}" stroke-width="2"/><circle cx="55" cy="3.5" r="2.3" fill="#fff" stroke="${PLUM}" stroke-width="1.6"/>`
+    : `<path d="M30 9 C24 2 17 4 16 7 C21 7 25 9 30 11 C35 9 39 7 44 7 C43 4 36 2 30 9Z" fill="#7ccf6a" stroke="${PLUM}" stroke-width="2.2" stroke-linejoin="round"/>
+       <g fill="#ffe7a3"><circle cx="20" cy="24" r="1.3"/><circle cx="41" cy="22" r="1.3"/><circle cx="46" cy="33" r="1.3"/><circle cx="13" cy="34" r="1.3"/></g>`;
+  const eyes = happy
+    ? `<path d="M18 33 q4 -6 8 0 M34 33 q4 -6 8 0" fill="none" stroke="${PLUM}" stroke-width="3" stroke-linecap="round"/>`
+    : `<circle cx="22" cy="32" r="3.3" fill="${PLUM}"/><circle cx="38" cy="32" r="3.3" fill="${PLUM}"/><circle cx="23.2" cy="30.8" r="1.1" fill="#fff"/><circle cx="39.2" cy="30.8" r="1.1" fill="#fff"/>`;
+  const mouth = happy ? `<path d="M26 38 q4 6 8 0 Z" fill="${PLUM}"/>` : `<path d="M27 38.5 q3 3 6 0" fill="none" stroke="${PLUM}" stroke-width="2.4" stroke-linecap="round"/>`;
+  return `<svg viewBox="0 0 60 54" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M5 40 C5 19 17 8 30 8 C43 8 55 19 55 40 C55 49 46 51 30 51 C14 51 5 49 5 40Z" fill="${BODY[p]}" stroke="${PLUM}" stroke-width="3"/>
+    <ellipse cx="18" cy="19" rx="6" ry="3.2" fill="#fff" opacity=".75" transform="rotate(-32 18 19)"/>${extra}
+    <ellipse cx="14" cy="39" rx="4.5" ry="2.6" fill="#ff4f8b" opacity=".45"/><ellipse cx="46" cy="39" rx="4.5" ry="2.6" fill="#ff4f8b" opacity=".45"/>${eyes}${mouth}</svg>`;
+}
+const uri = s => `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
+const rs = document.documentElement.style;
+rs.setProperty('--f1', uri(face(0))); rs.setProperty('--f2', uri(face(1)));
+rs.setProperty('--f1h', uri(face(0, true))); rs.setProperty('--f2h', uri(face(1, true)));
+const imgs = [0, 1].map(p => [false, true].map(h => { const i = new Image(); i.src = 'data:image/svg+xml,' + encodeURIComponent(face(p, h)); return i; }));
+
+function keyboardArt(x, y, c) {
+  let k = '';
+  for (let r = 0; r < 2; r++) for (let i = 0; i < 6; i++) k += `<rect x="${x + 12 + i * 22}" y="${y + 10 + r * 20}" width="16" height="13" rx="4" fill="#fffdfa"/>`;
+  return `<rect x="${x}" y="${y}" width="150" height="56" rx="16" fill="${c}" stroke="${PLUM}" stroke-width="4"/>${k}`;
+}
+function placed(svg, x, y, w) { return svg.replace('<svg ', `<svg x="${x}" y="${y}" width="${w}" height="${w * .9}" `); }
+$('#hero-art').innerHTML = `<svg viewBox="0 0 420 300" aria-hidden="true">
+  <ellipse cx="210" cy="270" rx="200" ry="22" fill="var(--lilac)"/>
+  ${placed(face(0, true), 20, 40, 160)}${placed(face(1, true), 240, 40, 160)}
+  ${keyboardArt(25, 190, '#45bdf7')}${keyboardArt(245, 190, '#ff6f9f')}
+  <path d="M210 70 c-8 -14 -26 -6 -18 8 l18 18 l18 -18 c8 -14 -10 -22 -18 -8z" fill="#ffd84d" stroke="${PLUM}" stroke-width="3" stroke-linejoin="round"/>
+  <g fill="${PLUM}"><circle cx="186" cy="130" r="4"/><circle cx="210" cy="140" r="4"/><circle cx="234" cy="130" r="4"/></g>
+</svg>`;
+$('#logo').insertAdjacentHTML('afterbegin', face(0) + face(1));
+
 let peer = null, conn = null, role = null, scene = 'lobby', S = null, SEC = [null, null], code = '';
 let rtt = null, lastEv = 0;
 const me = () => role === 'host' ? 0 : 1;
-const chip = p => `<span class="chip c${p + 1}">${NAMES[p]}</span>`;
+const chip = (p, happy) => `<span class="chip c${p + 1}">${face(p, happy)}${NAMES[p]}</span>`;
 const keys = new Set();
 
 /* ---------- 音 ---------- */
 let AC = null;
-function beep(f, d = .08, type = 'square', v = .04) {
+function beep(f, d = .08, type = 'sine', v = .06) {
   try {
     AC = AC || new AudioContext();
     const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime;
-    o.type = type; o.frequency.value = f;
+    o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 1.25, t + d);
     g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
     o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d);
   } catch (e) {}
 }
 const SFX = {
-  hit: () => beep(520, .05), wall: () => beep(300, .04, 'triangle'),
-  goal: () => { beep(660, .12); setTimeout(() => beep(880, .2), 120); },
-  drop: () => beep(200, .1, 'triangle', .08), ok: () => beep(880, .1),
-  bad: () => beep(140, .08, 'sawtooth', .03), start: () => beep(440, .12),
-  win: () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, .15), i * 110)),
+  hit: () => beep(620, .06, 'triangle'), wall: () => beep(380, .05),
+  goal: () => { beep(660, .12); setTimeout(() => beep(990, .22), 120); },
+  drop: () => beep(260, .12, 'sine', .1), ok: () => beep(990, .12, 'triangle'),
+  bad: () => beep(160, .08, 'square', .025), start: () => beep(520, .14, 'triangle'),
+  win: () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, .16, 'triangle'), i * 110)),
 };
 function ev(s, type) { s.ev = [((s.ev && s.ev[0]) || 0) + 1, type]; }
 function checkEv() { if (S && S.ev && S.ev[0] !== lastEv) { lastEv = S.ev[0]; SFX[S.ev[1]] && SFX[S.ev[1]](); } }
@@ -207,17 +278,17 @@ function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add
 function send(m) { if (conn && conn.open) conn.send(m); }
 function setStatus() {
   const st = $('#status');
-  if (conn && conn.open) st.innerHTML = `接続中　あなたは ${chip(me())}` + (rtt != null ? `　通信 ${rtt}ms` : '');
-  else st.textContent = role === 'host' ? '相手を待っています' : '未接続';
+  if (conn && conn.open) st.innerHTML = `${face(me())}つながっています　あなたは${NAMES[me()]}` + (rtt != null ? `　通信 ${rtt}ms` : '');
+  else st.textContent = role === 'host' ? 'あいてを待っています' : 'まだつながっていません';
 }
 function newCode() { let c = ''; for (let i = 0; i < 4; i++) c += ABC[rnd(ABC.length)]; return c; }
 
 function host() {
   role = 'host'; code = newCode();
-  showLobby('host'); $('#code').textContent = '....'; $('#lb-msg').textContent = '';
+  showLobby('host'); $('#code').textContent = '····'; $('#lb-msg').textContent = ''; setStatus();
   peer = new Peer(PREFIX + code);
   peer.on('open', () => {
-    $('#code').textContent = code;
+    $('#code').innerHTML = [...code].map(c => `<span>${c}</span>`).join('');
     $('#url').value = location.origin + location.pathname + '#' + code;
   });
   peer.on('connection', c => {
@@ -226,7 +297,7 @@ function host() {
   });
   peer.on('error', e => {
     if (e.type === 'unavailable-id') { peer.destroy(); host(); return; }
-    $('#lb-msg').textContent = '通信サーバーにつながりません（' + e.type + '）。ネットワークを確認してください。';
+    $('#lb-msg').textContent = '通信サーバーにつながりません（' + e.type + '）。ネットワークを確かめてください。';
   });
   peer.on('disconnected', () => { if (!peer.destroyed) peer.reconnect(); });
 }
@@ -235,13 +306,13 @@ function join(c) {
   c = c.toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (c.length !== 4) { $('#lb-msg').textContent = '4文字のコードを入れてください'; return; }
   role = 'guest'; code = c;
-  $('#lb-msg').textContent = '接続しています…';
+  $('#lb-msg').textContent = 'つないでいます…';
   if (peer) peer.destroy();
   peer = new Peer();
   peer.on('open', () => {
     conn = peer.connect(PREFIX + c, { reliable: true });
     wire();
-    setTimeout(() => { if (!(conn && conn.open) && role === 'guest' && scene === 'lobby') $('#lb-msg').textContent = 'つながりません。コードを確認するか、同じWi-Fiにいるか確かめてください。'; }, 10000);
+    setTimeout(() => { if (!(conn && conn.open) && role === 'guest' && scene === 'lobby') $('#lb-msg').textContent = 'つながりません。コードが合っているか、同じWi-Fiにいるかを確かめてください。'; }, 10000);
   });
   peer.on('error', e => {
     $('#lb-msg').textContent = e.type === 'peer-unavailable' ? 'その部屋は見つかりません。コードを確かめてください。' : '通信エラー（' + e.type + '）';
@@ -262,8 +333,8 @@ function wire() {
 function lost() {
   if (scene === 'lobby' && !(conn && conn.peer)) return;
   conn = null; S = null; scene = 'lobby';
-  toast('相手との接続が切れました');
-  if (role === 'host') { showLobby('host'); } else { showLobby('join'); $('#in-code').value = code; $('#lb-msg').textContent = 'Enter で再接続できます'; }
+  toast('あいてとの接続が切れました');
+  if (role === 'host') { showLobby('host'); } else { showLobby('join'); $('#in-code').value = code; $('#lb-msg').textContent = 'Enter でもう一度つなげます'; }
   setStatus();
 }
 
@@ -310,16 +381,20 @@ function showScene() {
   $('#play').hidden = !GAMES[scene];
   if (document.activeElement) document.activeElement.blur();
   const g = GAMES[scene];
-  if (g) { $('#g-title').textContent = g.name; $('#g-hint').innerHTML = g.hint + '　<kbd>Esc</kbd> メニューに戻る'; $('#stage').innerHTML = ''; g.enter && g.enter(); }
+  if (g) { $('#g-title').textContent = g.name; $('#g-hint').innerHTML = g.hint + '　<kbd>Esc</kbd> メニューに戻る'; $('#stage').innerHTML = ''; $('#g-score').innerHTML = ''; g.enter && g.enter(); }
   lastEv = S && S.ev ? S.ev[0] : 0;
   render();
 }
+let scoreKey = '';
 function render() {
   checkEv();
   if (scene === 'menu') return renderMenu();
   const g = GAMES[scene]; if (!g || !S) return;
-  const sc = S.sc ? `<span class="s1">${NAMES[0]} ${S.sc[0]}</span> - <span class="s2">${S.sc[1]} ${NAMES[1]}</span>` : '';
-  if ($('#g-score').innerHTML !== sc) $('#g-score').innerHTML = sc;
+  const k = S.sc ? S.sc.join('-') : '';
+  if (k !== scoreKey || !$('#g-score').innerHTML) {
+    scoreKey = k;
+    $('#g-score').innerHTML = S.sc ? `<span class="r" style="flex-direction:row">${face(0)}${S.sc[0]}</span><span>-</span><span class="r">${face(1)}${S.sc[1]}</span>` : '';
+  }
   g.render();
 }
 
@@ -336,7 +411,7 @@ function renderMenu() {
 /* =====================================================
    キーボードホッケー
    ===================================================== */
-const HK = { W: 900, H: 500, PR: 30, BR: 15, GOAL: 180, SPD: 7, TO: 7 };
+const HK = { W: 900, H: 500, PR: 32, BR: 15, GOAL: 180, SPD: 7, TO: 7 };
 let hkPrev = null, hkMine = null, hkRs = 0, hkSent = '';
 function hkPads(s, toward) {
   s.p = [{ x: 140, y: HK.H / 2 }, { x: HK.W - 140, y: HK.H / 2 }];
@@ -363,9 +438,9 @@ function hkGoal(s, scorer) {
 }
 const hockey = {
   name: 'キーボードホッケー',
-  desc: 'パックを打ち合って相手のゴールへ。7点先取。',
-  hint: '<kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd>（または W A S D）で自分のマレットを動かす。終わったら <kbd>Enter</kbd> でもう一度',
-  icon: `<svg viewBox="0 0 240 110"><rect width="240" height="110" fill="#eaf6ff"/><line x1="120" y1="0" x2="120" y2="110" stroke="#9cc3e6" stroke-width="3"/><rect x="0" y="30" width="6" height="50" fill="#2563eb"/><rect x="234" y="30" width="6" height="50" fill="#e5484d"/><circle cx="60" cy="55" r="16" fill="#2563eb"/><circle cx="180" cy="40" r="16" fill="#e5484d"/><circle cx="125" cy="70" r="8" fill="#1d1a16"/></svg>`,
+  desc: 'キャンディを打ち合って、あいてのゴールへ。7点先取。',
+  hint: '<kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd>（または W A S D）で自分のキャラを動かす。決着したら <kbd>Enter</kbd> でもう一度',
+  icon: `<svg viewBox="0 0 240 120"><rect width="240" height="120" fill="#eef9ff"/><line x1="120" y1="0" x2="120" y2="120" stroke="#cdbdf2" stroke-width="4" stroke-dasharray="8 8"/><rect x="0" y="35" width="8" height="50" rx="4" fill="#45bdf7"/><rect x="232" y="35" width="8" height="50" rx="4" fill="#ff6f9f"/>${placed(face(0), 30, 38, 56)}${placed(face(1, true), 158, 22, 56)}<circle cx="124" cy="78" r="11" fill="#ffd84d" stroke="#3b2350" stroke-width="3"/><path d="M118 78 q6 -8 12 0 q-6 8 -12 0" fill="none" stroke="#fff" stroke-width="2.5"/></svg>`,
   init() { const s = { sc: [0, 0], st: 'cd', cd: 180, win: null }; hkPads(s, null); return s; },
   enter() {
     $('#stage').innerHTML = '<canvas id="cv" aria-label="ホッケーの台"></canvas>';
@@ -415,6 +490,7 @@ const hockey = {
         const sp = Math.hypot(b.vx, b.vy);
         if (sp > 22) { b.vx *= 22 / sp; b.vy *= 22 / sp; }
         b.vx *= .996; b.vy *= .996;
+        b.rot = ((b.rot || 0) + (b.vx + b.vy) * .02) % 6.283;
       }
       push();
     } else if (S) {
@@ -432,30 +508,44 @@ const hockey = {
     if (cv.width !== Math.round(cw * dpr)) { cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); cv.style.height = ch + 'px'; }
     const x = cv.getContext('2d'), k = cv.width / W;
     x.setTransform(k, 0, 0, k, 0, 0);
-    x.fillStyle = '#eaf6ff'; x.fillRect(0, 0, W, H);
-    x.strokeStyle = '#a9cdee'; x.lineWidth = 4;
-    x.beginPath(); x.moveTo(W / 2, 0); x.lineTo(W / 2, H); x.stroke();
+    x.fillStyle = '#eef9ff'; x.fillRect(0, 0, W, H);
+    // 雪の結晶みたいな水玉
+    x.fillStyle = '#e0f2ff';
+    for (let i = 0; i < 18; i++) for (let j = 0; j < 10; j++) if ((i + j) % 2 === 0) { x.beginPath(); x.arc(25 + i * 50, 25 + j * 50, 5, 0, 7); x.fill(); }
+    x.strokeStyle = '#cdbdf2'; x.lineWidth = 5; x.setLineDash([14, 12]);
+    x.beginPath(); x.moveTo(W / 2, 0); x.lineTo(W / 2, H); x.stroke(); x.setLineDash([]);
     x.beginPath(); x.arc(W / 2, H / 2, 70, 0, 7); x.stroke();
-    x.beginPath(); x.arc(0, H / 2, GOAL / 2 + 30, -1.6, 1.6); x.stroke();
-    x.beginPath(); x.arc(W, H / 2, GOAL / 2 + 30, 1.55, 4.72); x.stroke();
-    x.fillStyle = '#2563eb'; x.fillRect(0, H / 2 - GOAL / 2, 10, GOAL);
-    x.fillStyle = '#e5484d'; x.fillRect(W - 10, H / 2 - GOAL / 2, 10, GOAL);
+    x.strokeStyle = '#bfe6ff'; x.beginPath(); x.arc(0, H / 2, GOAL / 2 + 34, -1.6, 1.6); x.stroke();
+    x.strokeStyle = '#ffd0e0'; x.beginPath(); x.arc(W, H / 2, GOAL / 2 + 34, 1.55, 4.72); x.stroke();
+    x.fillStyle = COL[0]; x.beginPath(); x.roundRect(-6, H / 2 - GOAL / 2, 16, GOAL, 8); x.fill();
+    x.fillStyle = COL[1]; x.beginPath(); x.roundRect(W - 10, H / 2 - GOAL / 2, 16, GOAL, 8); x.fill();
     const pads = S.p.map(p => ({ ...p }));
     if (role === 'guest' && hkMine) pads[1] = hkMine;
     pads.forEach((p, i) => {
-      x.fillStyle = i ? '#e5484d' : '#2563eb';
-      x.beginPath(); x.arc(p.x, p.y, PR, 0, 7); x.fill();
-      x.fillStyle = 'rgba(255,255,255,.45)'; x.beginPath(); x.arc(p.x, p.y, PR * .5, 0, 7); x.fill();
-      if (i === me()) { x.fillStyle = '#1d1a16'; x.font = '800 18px "M PLUS Rounded 1c",sans-serif'; x.textAlign = 'center'; x.fillText('あなた', p.x, p.y - PR - 10); }
+      const happy = (S.st === 'goal' && S.last === i) || (S.st === 'over' && S.win === i);
+      x.fillStyle = 'rgba(59,35,80,.12)'; x.beginPath(); x.ellipse(p.x, p.y + PR * .75, PR * .95, PR * .3, 0, 0, 7); x.fill();
+      const w = PR * 2.3; x.drawImage(imgs[i][happy ? 1 : 0], p.x - w / 2, p.y - w * .55, w, w * .9);
+      if (i === me()) {
+        x.font = '18px "Mochiy Pop One",sans-serif'; x.textAlign = 'center';
+        x.lineWidth = 6; x.strokeStyle = '#fff'; x.strokeText('あなた', p.x, p.y - PR - 14); x.fillStyle = PLUM; x.fillText('あなた', p.x, p.y - PR - 14);
+      }
     });
-    x.fillStyle = '#1d1a16'; x.beginPath(); x.arc(S.b.x, S.b.y, BR, 0, 7); x.fill();
+    // キャンディのパック
+    const b = S.b;
+    x.save(); x.translate(b.x, b.y); x.rotate(b.rot || 0);
+    x.fillStyle = '#ffd84d'; x.strokeStyle = PLUM; x.lineWidth = 3.5;
+    x.beginPath(); x.arc(0, 0, BR, 0, 7); x.fill(); x.stroke();
+    x.strokeStyle = '#fff'; x.lineWidth = 3; x.beginPath(); x.arc(0, 0, BR * .55, 0, 4.2); x.stroke();
+    x.restore();
     let msg = '';
     if (S.st === 'cd') msg = String(Math.ceil(S.cd / 60));
     if (S.st === 'goal') msg = NAMES[S.last] + ' のゴール！';
     if (S.st === 'over') msg = (S.win === me() ? 'あなたの勝ち！' : NAMES[S.win] + ' の勝ち') + '　Enter でもう一度';
     if (msg) {
-      x.font = `800 ${S.st === 'cd' ? 110 : 44}px "M PLUS Rounded 1c",sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
-      x.lineWidth = 8; x.strokeStyle = '#fff'; x.strokeText(msg, W / 2, H / 2); x.fillStyle = '#1d1a16'; x.fillText(msg, W / 2, H / 2);
+      x.font = `${S.st === 'cd' ? 120 : 42}px "Mochiy Pop One",sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.lineJoin = 'round'; x.lineWidth = 14; x.strokeStyle = '#fff'; x.strokeText(msg, W / 2, H / 2);
+      x.fillStyle = S.st === 'cd' ? '#ffb800' : S.st === 'goal' ? COL[S.last] : COL[S.win]; x.fillText(msg, W / 2, H / 2);
+      x.lineWidth = 3; x.strokeStyle = PLUM; x.strokeText(msg, W / 2, H / 2);
       x.textBaseline = 'alphabetic';
     }
   },
@@ -481,6 +571,7 @@ const PROMPTS = [
   ['電光石火', 'でんこうせっか'], ['焼き芋', 'やきいも'], ['熱いお茶をどうぞ', 'あついおちゃをどうぞ'],
   ['クリスマスケーキ', 'くりすますけーき'], ['こたつでみかん', 'こたつでみかん'], ['ジェットコースター', 'じぇっとこーすたー'],
   ['駅前の喫茶店', 'えきまえのきっさてん'], ['宝くじが当たった', 'たからくじがあたった'], ['ファミレスでドリンクバー', 'ふぁみれすでどりんくばー'],
+  ['いちごのショートケーキ', 'いちごのしょーとけーき'], ['ソーダ味のアイス', 'そーだあじのあいす'], ['つきたてのお餅', 'つきたてのおもち'],
 ];
 const KT = {
   あ: ['a'], い: ['i', 'yi'], う: ['u', 'wu', 'whu'], え: ['e'], お: ['o'],
@@ -568,8 +659,8 @@ function tyNext(s) {
 const typing = {
   name: 'タイピング対戦',
   desc: '同じお題をローマ字で先に打ち切ったほうが1点。5点先取。',
-  hint: '日本語入力（IME）はオフにして、ローマ字で打つ。「し」は shi でも si でもOK。終わったら <kbd>Enter</kbd> でもう一度',
-  icon: `<svg viewBox="0 0 240 110"><rect width="240" height="110" fill="#fff6dd"/><text x="120" y="48" text-anchor="middle" font-size="30" font-weight="800" fill="#1d1a16" font-family="sans-serif">寿司</text><text x="120" y="76" text-anchor="middle" font-size="18" font-family="monospace" fill="#2563eb">sushi<tspan fill="#aaa">wo</tspan></text><rect x="30" y="88" width="120" height="8" rx="4" fill="#2563eb"/><rect x="30" y="98" width="70" height="8" rx="4" fill="#e5484d"/></svg>`,
+  hint: '日本語入力（IME）はオフにして、ローマ字で打つ。「し」は shi でも si でもOK。決着したら <kbd>Enter</kbd> でもう一度',
+  icon: `<svg viewBox="0 0 240 120"><rect width="240" height="120" fill="#fff8d6"/><text x="120" y="44" text-anchor="middle" font-size="28" fill="#3b2350" font-family="Mochiy Pop One,sans-serif">お餅</text><text x="120" y="70" text-anchor="middle" font-size="17" font-weight="700" font-family="monospace" fill="#45bdf7">omo<tspan fill="#b9a9cc">chi</tspan></text><rect x="26" y="86" width="188" height="10" rx="5" fill="#fff" stroke="#3b2350" stroke-width="2.5"/><rect x="26" y="86" width="120" height="10" rx="5" fill="#45bdf7" stroke="#3b2350" stroke-width="2.5"/><rect x="26" y="102" width="188" height="10" rx="5" fill="#fff" stroke="#3b2350" stroke-width="2.5"/><rect x="26" y="102" width="70" height="10" rx="5" fill="#ff6f9f" stroke="#3b2350" stroke-width="2.5"/>${placed(face(0, true), 130, 72, 30)}${placed(face(1), 80, 88, 30)}</svg>`,
   init() { return { sc: [0, 0], st: 'wait', round: -1, q: 0, deck: shuffle([...PROMPTS.keys()]), prog: [0, 0], miss: [0, 0], win: null, to: 5 }; },
   start(s) { later(1800, tyNext); },
   enter() { typer = null; tyRound = -1; tyWarn = false; },
@@ -588,19 +679,22 @@ const typing = {
     const s = S, m = me();
     if (s.round !== tyRound && s.round >= 0) { tyRound = s.round; typer = new Typer(PROMPTS[s.q][1]); }
     let main = '';
-    if (s.st === 'wait') main = `<div class="ty"><div class="kj">まもなく開始…</div><p class="kn">日本語入力をオフにして待っていてください</p></div>`;
+    if (s.st === 'wait') main = `<div class="ty"><div class="kj">まもなく始まるよ</div><p class="kn">日本語入力をオフにして待っていてください</p></div>`;
     else if (typer) {
       const [kj, kn] = PROMPTS[s.q], kd = typer.kanaDone();
       let note = '';
-      if (s.st === 'won') note = `<p class="big">${s.win === m ? 'あなたが先取！' : chip(s.win) + ' が先取'}</p>`;
-      if (s.st === 'over') note = `<p class="big">${s.win === m ? 'あなたの勝ち！' : chip(s.win) + ' の勝ち'}　<kbd>Enter</kbd> でもう一度</p>`;
+      if (s.st === 'won') note = `<p class="big">${s.win === m ? 'あなたが先取！' : chip(s.win, true) + ' が先取'}</p>`;
+      if (s.st === 'over') note = `<p class="big">${s.win === m ? 'あなたの勝ち！' : chip(s.win, true) + ' の勝ち'}　<kbd>Enter</kbd> でもう一度</p>`;
       main = `<div class="ty p${m + 1}" id="tybox"><div class="kj">${esc(kj)}</div>
         <p class="kn"><i>${esc(kd)}</i>${esc(kn.slice(kd.length))}</p>
         <div class="rm"><em>${esc(typer.typed)}</em><span>${esc(typer.rest())}</span></div>
         ${tyWarn ? '<p><span class="warn">日本語入力がオンになっています。英数入力に切り替えてください</span></p>' : ''}${note}</div>`;
     }
-    const bars = [0, 1].map(p => `<div class="prog"><span>${chip(p)}</span><div><i style="width:${Math.round(s.prog[p] * 100)}%;background:var(--p${p + 1})"></i></div><span>ミス ${s.miss[p]}</span></div>`).join('');
-    $('#stage').innerHTML = main + bars;
+    const lanes = [0, 1].map(p => {
+      const pc = Math.round(s.prog[p] * 100), happy = s.win === p;
+      return `<div class="lane"><div class="track"><i style="width:${pc}%;background:${COL[p]}"></i>${face(p, happy).replace('<svg ', `<svg style="left:${pc}%" `)}</div><span>${p === m ? 'あなた' : NAMES[p]}　ミス ${s.miss[p]}</span></div>`;
+    }).join('');
+    $('#stage').innerHTML = main + `<div class="race">${lanes}</div>`;
   },
   key(e) {
     const s = S;
@@ -637,9 +731,9 @@ function c4Line(b, idx) {
 let c4Last = -1;
 const four = {
   name: '重力四目並べ',
-  desc: 'コマを上から落とし、縦・横・ななめに4つ並べたら勝ち。',
-  hint: '<kbd>←</kbd><kbd>→</kbd> で列を選び、<kbd>Enter</kbd>・<kbd>Space</kbd>・<kbd>↓</kbd> のどれかで落とす。終わったら <kbd>Enter</kbd> でもう一度',
-  icon: `<svg viewBox="0 0 240 110"><rect width="240" height="110" fill="#2b5fd9"/>${[...Array(21)].map((_, i) => { const r = Math.floor(i / 7), c = i % 7, f = ['#fff3d6', '#2563eb', '#e5484d']; const v = (r === 2 && c < 4) ? 1 : (r === 2 && c === 5) || (r === 1 && c === 1) || (r === 1 && c === 2) ? 2 : (r === 1 && c === 3) ? 1 : 0; return `<circle cx="${30 + c * 30}" cy="${22 + r * 33}" r="12" fill="${f[v]}"/>`; }).join('')}</svg>`,
+  desc: 'おもちを上から落として、縦・横・ななめに4つ並べたら勝ち。',
+  hint: '<kbd>←</kbd><kbd>→</kbd> で列を選び、<kbd>Enter</kbd>・<kbd>Space</kbd>・<kbd>↓</kbd> のどれかで落とす。決着したら <kbd>Enter</kbd> でもう一度',
+  icon: `<svg viewBox="0 0 240 120"><rect width="240" height="120" fill="#8c6fe0"/>${[...Array(21)].map((_, i) => { const r = Math.floor(i / 7), c = i % 7; const v = (r === 2 && c > 0 && c < 5) ? 0 : (r === 2 && c === 5) || (r === 1 && c === 2) || (r === 1 && c === 3) ? 1 : (r === 1 && c === 4) ? 0 : -1; const cx = 30 + c * 30, cy = 24 + r * 34; return v < 0 ? `<circle cx="${cx}" cy="${cy}" r="12" fill="#f1eaff"/>` : placed(face(v, r === 2 && v === 0), cx - 15, cy - 14, 30); }).join('')}</svg>`,
   init() { return { b: Array(C4R * C4C).fill(0), turn: 0, first: 0, cur: [3, 3], win: null, line: [], sc: [0, 0], last: -1 }; },
   enter() { c4Last = -1; },
   act(s, p, a) {
@@ -662,12 +756,8 @@ const four = {
   },
   render() {
     const s = S, m = me();
-    const top = [...Array(C4C)].map((_, c) => {
-      let d = '';
-      if (s.win === null && s.cur[s.turn] === c) d = `<div class="slot${s.turn === m ? '' : ' ghost'}"><div class="d d${s.turn + 1}"></div></div>`;
-      else if (s.win === null && s.turn !== m && s.cur[m] === c) d = '';
-      return `<div>${d}</div>`;
-    }).join('');
+    const top = [...Array(C4C)].map((_, c) =>
+      `<div>${s.win === null && s.cur[s.turn] === c ? `<div class="slot${s.turn === m ? '' : ' ghost'}"><div class="d d${s.turn + 1}"></div></div>` : ''}</div>`).join('');
     const fresh = s.last !== c4Last; c4Last = s.last;
     const cells = s.b.map((v, i) => {
       if (!v) return '<div class="cell"></div>';
@@ -676,8 +766,8 @@ const four = {
     }).join('');
     let st;
     if (s.win === 'draw') st = '引き分け！　<kbd>Enter</kbd> でもう一度';
-    else if (s.win !== null) st = (s.win === m ? 'あなたの勝ち！' : chip(s.win) + ' の勝ち') + '　<kbd>Enter</kbd> でもう一度';
-    else st = s.turn === m ? `あなたの番（${chip(m)}）` : `${chip(s.turn)} が考え中…`;
+    else if (s.win !== null) st = (s.win === m ? 'あなたの勝ち！' : chip(s.win, true) + ' の勝ち') + '　<kbd>Enter</kbd> でもう一度';
+    else st = s.turn === m ? `あなたの番です` : `${chip(s.turn)} が考え中…`;
     $('#stage').innerHTML = `<div class="c4wrap"><p class="big">${st}</p><div class="c4top">${top}</div><div class="c4">${cells}</div></div>`;
   },
   key(e) {
@@ -698,9 +788,9 @@ const hbValid = v => /^\d{3}$/.test(v) && new Set(v).size === 3;
 function hbEnd(s) { s.ph = 'over'; s.reveal = [...SEC]; if (s.win !== 'draw') s.sc[s.win]++; ev(s, 'win'); }
 const hb = {
   name: '数字当てバトル',
-  desc: '相手の秘密の3桁を、ヒットとブローのヒントで先に当てる。',
-  hint: '数字キーで入力、<kbd>Backspace</kbd> で消す、<kbd>Enter</kbd> で決定。<kbd>Tab</kbd> でメモ欄に移り、<kbd>←</kbd><kbd>→</kbd> で数字を選んで <kbd>Space</kbd> で印を付ける',
-  icon: `<svg viewBox="0 0 240 110"><rect width="240" height="110" fill="#fff6dd"/>${['3', '8', '1'].map((d, i) => `<rect x="${42 + i * 56}" y="14" width="44" height="54" rx="8" fill="#fff" stroke="#1d1a16" stroke-width="4"/><text x="${64 + i * 56}" y="54" text-anchor="middle" font-size="32" font-weight="800" font-family="monospace" fill="#1d1a16">${d}</text>`).join('')}<text x="120" y="96" text-anchor="middle" font-size="18" font-weight="800" fill="#e5484d" font-family="sans-serif">1ヒット <tspan fill="#2563eb">2ブロー</tspan></text></svg>`,
+  desc: 'あいての秘密の3桁を、ヒットとブローのヒントで先に当てる。',
+  hint: '数字キーで入力、<kbd>Backspace</kbd> で消す、<kbd>Enter</kbd> で決定。<kbd>Tab</kbd> でメモに移り、<kbd>←</kbd><kbd>→</kbd> で数字を選んで <kbd>Space</kbd> で印を付ける',
+  icon: `<svg viewBox="0 0 240 120"><rect width="240" height="120" fill="#ffeef4"/>${['3', '8', '1'].map((d, i) => `<rect x="${40 + i * 56}" y="14" width="46" height="56" rx="14" fill="#fffdfa" stroke="#3b2350" stroke-width="4"/><text x="${63 + i * 56}" y="54" text-anchor="middle" font-size="30" font-family="Mochiy Pop One,sans-serif" fill="#3b2350">${d}</text>`).join('')}<text x="104" y="102" text-anchor="middle" font-size="17" font-weight="900" fill="#ff6f9f" font-family="Zen Maru Gothic,sans-serif">1ヒット <tspan fill="#45bdf7">2ブロー</tspan></text>${placed(face(1), 186, 74, 40)}</svg>`,
   init() { return { gid: 0, ph: 'set', ready: [0, 0], turn: 0, first: 0, hist: [[], []], last: false, win: null, sc: [0, 0], reveal: null }; },
   enter() { hbGid = -1; },
   act(s, p, a) {
@@ -728,21 +818,21 @@ const hb = {
     const s = S, m = me(), o = 1 - m;
     if (s.gid !== hbGid) { hbGid = s.gid; hbInp = ''; hbMine = ''; hbMsg = ''; hbMemo = Array(10).fill(0); hbMemoCur = -1; }
     let st = '';
-    if (s.ph === 'set') st = s.ready[m] ? '相手が秘密の数字を決めるのを待っています…' : '秘密の3桁を決めてください（同じ数字は2回使えません）';
-    else if (s.ph === 'play') st = s.turn === m ? (s.last ? 'あなたの番（最後のチャンス！）' : 'あなたの番：相手の数字を予想しよう') : `${chip(o)} が予想中…` + (s.last ? '（相手は最後のチャンス）' : '');
-    else st = s.win === 'draw' ? '引き分け！' : s.win === m ? 'あなたの勝ち！' : chip(s.win) + ' の勝ち';
+    if (s.ph === 'set') st = s.ready[m] ? 'あいてが秘密の数字を決めるのを待っています…' : '秘密の3桁を決めてください（同じ数字は使えません）';
+    else if (s.ph === 'play') st = s.turn === m ? (s.last ? 'あなたの番（最後のチャンス！）' : 'あなたの番：あいての数字を予想しよう') : `${chip(o)} が予想中…` + (s.last ? '（あいては最後のチャンス）' : '');
+    else st = s.win === 'draw' ? '引き分け！' : s.win === m ? '<span class="hop">あなたの勝ち！</span>' : chip(s.win, true) + ' の勝ち';
     const active = (s.ph === 'set' && !s.ready[m]) || (s.ph === 'play' && s.turn === m);
     const digits = active ? `<div class="digits">${[0, 1, 2].map(i => `<span class="${i === hbInp.length && hbMemoCur < 0 ? 'cur' : ''}">${esc(hbInp[i] || '')}</span>`).join('')}</div>` : '';
-    const table = (rows) => rows.length ? `<table><thead><tr><th>回</th><th>予想</th><th>ヒット</th><th>ブロー</th></tr></thead><tbody>${rows.map((r, i) => `<tr><td>${i + 1}</td><td class="g">${esc(r.g)}</td><td class="hit">${r.h}</td><td class="blow">${r.b}</td></tr>`).join('')}</tbody></table>` : '<p class="sub">まだありません</p>';
-    const memo = `<div class="memo">${hbMemo.map((v, i) => `<span class="${v === 1 ? 'x' : v === 2 ? 'o' : ''}" style="${i === hbMemoCur ? 'box-shadow:0 0 0 3px var(--p1)' : ''}">${i}</span>`).join('')}</div>`;
-    const reveal = s.ph === 'over' ? `<p class="big">${chip(0)} ${esc(s.reveal[0])}　${chip(1)} ${esc(s.reveal[1])}　<kbd>Enter</kbd> でもう一度</p>` : '';
+    const table = (rows) => rows.length ? `<table><thead><tr><th>回</th><th>予想</th><th>ヒット</th><th>ブロー</th></tr></thead><tbody>${rows.map((r, i) => `<tr><td>${i + 1}</td><td class="g">${esc(r.g)}</td><td class="hit">${r.h}</td><td class="blow">${r.b}</td></tr>`).join('')}</tbody></table>` : '<p class="sub">まだ予想していません</p>';
+    const memo = `<div class="memo">${hbMemo.map((v, i) => `<span class="${v === 1 ? 'x' : v === 2 ? 'o' : ''}${i === hbMemoCur ? ' cur' : ''}">${i}</span>`).join('')}</div>`;
+    const reveal = s.ph === 'over' ? `<p class="big">${chip(0)} <span class="secret">${esc(s.reveal[0])}</span>　${chip(1)} <span class="secret">${esc(s.reveal[1])}</span>　<kbd>Enter</kbd> でもう一度</p>` : '';
     $('#stage').innerHTML = `
-      <p class="big">${st}</p>${digits}<p class="msg" style="text-align:center">${esc(hbMsg)}</p>${reveal}
+      <p class="big">${st}</p>${digits}<p class="msg">${esc(hbMsg)}</p>${reveal}
       <div class="hb">
-        <div class="box"><h3>あなたの予想（${chip(o)} の数字を当てる）</h3>${table(s.hist[m])}
-          <h3 style="margin-top:14px">メモ <span class="sub">（Tab で切り替え・Space で ×→○→なし）</span></h3>${memo}</div>
-        <div class="box"><h3>${chip(o)} の予想（あなたの数字 <b style="font-family:monospace;letter-spacing:.1em">${esc(hbMine || '???')}</b> を狙っている）</h3>${table(s.hist[o])}
-          <p class="sub" style="margin-top:12px">ヒット＝数字も場所も合っている。ブロー＝数字は合っているが場所がちがう。先攻が当てたら、後攻にも最後の1回があります（当てたら引き分け）。</p></div>
+        <div class="box mine"><h3>あなたの予想　${chip(o)} の数字を当てる</h3>${table(s.hist[m])}
+          <h3 style="margin-top:16px">メモ <span class="sub">Tab で切り替え・Space で ×→○→なし</span></h3>${memo}</div>
+        <div class="box theirs"><h3>${chip(o)} の予想　あなたの数字 <span class="secret">${esc(hbMine || '???')}</span> を狙っている</h3>${table(s.hist[o])}
+          <p class="rules">ヒットは、数字も場所も合っているもの。ブローは、数字は合っているけれど場所がちがうもの。先攻が当てたら、後攻にも最後の1回があります（当てたら引き分け）。</p></div>
       </div>`;
   },
   key(e) {
@@ -807,7 +897,7 @@ addEventListener('blur', () => keys.clear());
 
 function copyUrl() {
   const u = $('#url').value; if (!u) return;
-  navigator.clipboard.writeText(u).then(() => toast('URLをコピーしました'), () => { $('#url').select(); toast('コピーできませんでした。URLを選択したので Cmd+C / Ctrl+C でコピーしてください'); });
+  navigator.clipboard.writeText(u).then(() => toast('URLをコピーしました'), () => { $('#url').select(); toast('コピーできませんでした。URLを選んだので Cmd+C / Ctrl+C でコピーしてください'); });
 }
 $('#b-create').onclick = () => host();
 $('#b-join').onclick = () => { showLobby('join'); };
