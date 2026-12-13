@@ -150,6 +150,9 @@ td.g{font:24px var(--pop);letter-spacing:.15em}
 .memo span.o{background:var(--lemon);color:#3b2350}
 .memo span.cur{outline:3px dashed var(--soda);outline-offset:2px}
 .go{text-align:center;font-weight:900;margin:4px 0 0}
+.banner{font:48px/1.2 var(--pop);text-align:center;background:var(--lemon);color:#3b2350;border:4px solid var(--line);border-radius:28px;padding:16px 20px;margin:0 auto 16px;max-width:680px;box-shadow:0 7px 0 var(--line);animation:pop .45s cubic-bezier(.3,1.6,.6,1)}
+.banner small{display:block;font:700 18px/1.6 "Zen Maru Gothic",sans-serif;margin-top:6px}
+@keyframes pop{from{transform:scale(.5);opacity:0}}
 .go.ready{font:22px/1.6 var(--pop);background:var(--lemon);color:#3b2350;border-radius:99px;padding:4px 22px;width:fit-content;margin:6px auto 0;animation:hop .6s ease-in-out infinite}
 .ready-row{text-align:center;margin:12px 0 0}
 .rules{margin-top:14px;font-size:14px;font-weight:700;color:var(--mute)}
@@ -807,7 +810,7 @@ const four = {
 /* =====================================================
    数字当てバトル（ヒット＆ブロー）
    ===================================================== */
-let hbInp = '', hbMine = '', hbGid = -1, hbMsg = '', hbMemo = Array(10).fill(0), hbMemoCur = -1;
+let hbPh = '', hbBanner = 0, hbInp = '', hbMine = '', hbGid = -1, hbMsg = '', hbMemo = Array(10).fill(0), hbMemoCur = -1;
 function hbJudge(g, sec) { let h = 0, b = 0; for (let i = 0; i < 3; i++) { if (g[i] === sec[i]) h++; else if (sec.includes(g[i])) b++; } return [h, b]; }
 const hbValid = v => typeof v === 'string' && /^\d{3}$/.test(v) && new Set(v).size === 3;
 function hbEnd(s) { s.ph = 'over'; s.reveal = [...SEC]; if (s.win !== 'draw') s.sc[s.win]++; ev(s, 'win'); }
@@ -817,7 +820,7 @@ const hb = {
   hint: '数字キーで入力、<kbd>Backspace</kbd> で消す、<kbd>Enter</kbd> で決定。<kbd>Tab</kbd> でメモに移り、<kbd>←</kbd><kbd>→</kbd> で数字を選んで <kbd>Space</kbd> で印を付ける',
   icon: `<svg viewBox="0 0 240 120"><rect width="240" height="120" fill="#ffeef4"/>${['3', '8', '1'].map((d, i) => `<rect x="${40 + i * 56}" y="14" width="46" height="56" rx="14" fill="#fffdfa" stroke="#3b2350" stroke-width="4"/><text x="${63 + i * 56}" y="54" text-anchor="middle" font-size="30" font-family="Mochiy Pop One,sans-serif" fill="#3b2350">${d}</text>`).join('')}<text x="104" y="102" text-anchor="middle" font-size="17" font-weight="900" fill="#ff6f9f" font-family="Zen Maru Gothic,sans-serif">1ヒット <tspan fill="#45bdf7">2ブロー</tspan></text>${placed(face(1), 186, 74, 40)}</svg>`,
   init() { return { gid: 0, ph: 'set', ready: [0, 0], turn: 0, first: 0, hist: [[], []], last: false, win: null, sc: [0, 0], reveal: null }; },
-  enter() { hbGid = -1; },
+  enter() { hbGid = -1; hbPh = ''; hbBanner = 0; },
   act(s, p, a) {
     if (a.k === 'set' && s.ph === 'set' && !s.ready[p] && hbValid(a.v)) {
       SEC[p] = a.v; s.ready[p] = 1;
@@ -842,9 +845,12 @@ const hb = {
   render() {
     const s = S, m = me(), o = 1 - m;
     if (s.gid !== hbGid) { hbGid = s.gid; hbInp = ''; hbMine = ''; hbMsg = ''; hbMemo = Array(10).fill(0); hbMemoCur = -1; }
+    /* 2人の数字がそろって予想の段階に入った瞬間を、大きく知らせる */
+    if (hbPh === 'set' && s.ph === 'play') { hbBanner = Date.now() + 3200; setTimeout(() => { if (scene === 'hb') render(); }, 3300); }
+    hbPh = s.ph;
     let st = '';
     if (s.ph === 'set') st = s.ready[m] ? `あなたの数字は <span class="secret">${esc(hbMine || '???')}</span> に決まりました。あいてを待っています…` : '秘密の3桁を決めてください（同じ数字は使えません）';
-    else if (s.ph === 'play') st = s.turn === m ? (s.last ? 'あなたの番（最後のチャンス！）' : 'あなたの番：あいての数字を予想しよう') : `${chip(o)} が予想中…` + (s.last ? '（あいては最後のチャンス）' : '');
+    else if (s.ph === 'play') st = s.turn === m ? (s.last ? 'あなたの番です（最後のチャンス！）' : 'あなたの番です。あいての秘密の数字を予想しよう') : `${chip(o)} が予想しています。あなたは待つ番です` + (s.last ? '（あいては最後のチャンス）' : '');
     else st = s.win === 'draw' ? '引き分け！' : s.win === m ? '<span class="hop">あなたの勝ち！</span>' : chip(s.win, true) + ' の勝ち';
     const active = (s.ph === 'set' && !s.ready[m]) || (s.ph === 'play' && s.turn === m);
     let digits = active ? `<div class="digits">${[0, 1, 2].map(i => `<span class="${i === hbInp.length && hbMemoCur < 0 ? 'cur' : ''}">${esc(hbInp[i] || '')}</span>`).join('')}</div>` : '';
@@ -858,6 +864,7 @@ const hb = {
     const memo = `<div class="memo">${hbMemo.map((v, i) => `<span class="${v === 1 ? 'x' : v === 2 ? 'o' : ''}${i === hbMemoCur ? ' cur' : ''}">${i}</span>`).join('')}</div>`;
     const reveal = s.ph === 'over' ? `<p class="big">${chip(0)} <span class="secret">${esc(s.reveal[0])}</span>　${chip(1)} <span class="secret">${esc(s.reveal[1])}</span>　<kbd>Enter</kbd> でもう一度</p>` : '';
     $('#stage').innerHTML = `
+      ${Date.now() < hbBanner ? `<div class="banner">スタート！<small>2人の数字がそろいました。先攻は${s.first === m ? 'あなた' : chip(s.first)}です</small></div>` : ''}
       <p class="big">${st}</p>${digits}<p class="msg">${esc(hbMsg)}</p>${reveal}
       <div class="hb">
         <div class="box mine"><h3>あなたの予想　${chip(o)} の数字を当てる</h3>${table(s.hist[m])}
