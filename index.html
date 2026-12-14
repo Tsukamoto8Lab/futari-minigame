@@ -85,6 +85,7 @@ input{font:700 20px "Zen Maru Gothic",sans-serif;padding:10px 16px;border:3px so
 .chip svg{width:26px;height:24px}
 .chip.c1{background:var(--soda)}.chip.c2{background:var(--ichigo)}
 #stage{position:relative}
+#cv{cursor:grabbing;touch-action:none}
 canvas{width:100%;display:block;border:3px solid var(--line);border-radius:28px;box-shadow:0 8px 0 var(--line)}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#3b2350;color:#fff;padding:12px 22px;border-radius:99px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9;max-width:90vw}
 #toast.on{opacity:1}
@@ -438,8 +439,8 @@ function renderMenu() {
 /* =====================================================
    キーボードホッケー
    ===================================================== */
-const HK = { W: 900, H: 500, PR: 32, BR: 15, GOAL: 180, SPD: 7, TO: 7 };
-let hkPrev = null, hkMine = null, hkRs = 0, hkSent = '';
+const HK = { W: 900, H: 500, PR: 32, BR: 15, GOAL: 180, SPD: 7, MSPD: 16, TO: 7 };
+let hkPrev = null, hkMine = null, hkRs = 0, hkSent = '', hkPtr = null;
 function hkPads(s, toward) {
   s.p = [{ x: 140, y: HK.H / 2 }, { x: HK.W - 140, y: HK.H / 2 }];
   s.b = { x: HK.W / 2 + (toward === 0 ? -90 : toward === 1 ? 90 : 0), y: HK.H / 2, vx: 0, vy: 0 };
@@ -452,8 +453,14 @@ function hkMove(p, side) {
   if (keys.has('ArrowRight') || keys.has('KeyD')) dx++;
   if (keys.has('ArrowUp') || keys.has('KeyW')) dy--;
   if (keys.has('ArrowDown') || keys.has('KeyS')) dy++;
-  if (dx && dy) { dx *= .7071; dy *= .7071; }
-  p.x += dx * HK.SPD; p.y += dy * HK.SPD;
+  if (dx || dy) {
+    if (dx && dy) { dx *= .7071; dy *= .7071; }
+    p.x += dx * HK.SPD; p.y += dy * HK.SPD;
+  } else if (hkPtr) {
+    /* マウスが台の上にある間は、マレットがマウスを追いかける（1コマで動ける距離には上限あり） */
+    const tx = hkPtr.x - p.x, ty = hkPtr.y - p.y, d = Math.hypot(tx, ty);
+    if (d > 0) { const st = Math.min(d, HK.MSPD); p.x += tx / d * st; p.y += ty / d * st; }
+  }
   const { W, H, PR } = HK;
   p.x = side === 0 ? Math.max(PR, Math.min(W / 2 - PR, p.x)) : Math.max(W / 2 + PR, Math.min(W - PR, p.x));
   p.y = Math.max(PR, Math.min(H - PR, p.y));
@@ -466,11 +473,15 @@ function hkGoal(s, scorer) {
 const hockey = {
   name: 'キーボードホッケー',
   desc: 'キャンディを打ち合って、あいてのゴールへ。7点先取。',
-  hint: '<kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd>（または W A S D）で自分のキャラを動かす。決着したら <kbd>Enter</kbd> でもう一度',
+  hint: '<kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd>（または W A S D）で自分のキャラを動かす。マウスを台の上に乗せると、マウスでも動かせる。決着したら <kbd>Enter</kbd> でもう一度',
   icon: `<svg viewBox="0 0 240 120"><rect width="240" height="120" fill="#eef9ff"/><line x1="120" y1="0" x2="120" y2="120" stroke="#cdbdf2" stroke-width="4" stroke-dasharray="8 8"/><rect x="0" y="35" width="8" height="50" rx="4" fill="#45bdf7"/><rect x="232" y="35" width="8" height="50" rx="4" fill="#ff6f9f"/>${placed(face(0), 30, 38, 56)}${placed(face(1, true), 158, 22, 56)}<circle cx="124" cy="78" r="11" fill="#ffd84d" stroke="#3b2350" stroke-width="3"/><path d="M118 78 q6 -8 12 0 q-6 8 -12 0" fill="none" stroke="#fff" stroke-width="2.5"/></svg>`,
   init() { const s = { sc: [0, 0], st: 'cd', cd: 180, win: null }; hkPads(s, null); return s; },
   enter() {
     $('#stage').innerHTML = '<canvas id="cv" aria-label="ホッケーの台"></canvas>';
+    const cv = $('#cv'); hkPtr = null;
+    const at = e => { const r = cv.getBoundingClientRect(); hkPtr = { x: (e.clientX - r.left) / r.width * HK.W, y: (e.clientY - r.top) / r.height * HK.H }; };
+    cv.addEventListener('pointerenter', at); cv.addEventListener('pointermove', at);
+    cv.addEventListener('pointerleave', () => { hkPtr = null; });
     hkMine = null; hkRs = 0;
   },
   act(s, p, a) {
