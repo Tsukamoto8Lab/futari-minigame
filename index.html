@@ -1581,8 +1581,6 @@ const curl = {
         x.beginPath(); x.moveTo(SX, SY); x.lineTo(ex, ey); x.stroke(); x.setLineDash([]);
         x.fillStyle = COL[s.turn]; x.beginPath(); x.arc(ex, ey, 7, 0, 7); x.fill();
         if (cuDrag && cuPtr) { x.strokeStyle = 'rgba(59,35,80,.35)'; x.lineWidth = 3; x.beginPath(); x.moveTo(SX, SY); x.lineTo(SX - (cuDrag.x - cuPtr.x), SY - (cuDrag.y - cuPtr.y)); x.stroke(); }
-        x.font = '16px "Mochiy Pop One",sans-serif'; x.textAlign = 'left'; x.fillStyle = PLUM;
-        x.fillText(`強さ ${Math.round(aim.pw * 100)}`, SX - 40, SY + R + 34);
       }
       stone({ p: s.turn, x: SX, y: SY }, false);
     }
