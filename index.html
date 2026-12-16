@@ -191,6 +191,44 @@ td.g{font:24px var(--pop);letter-spacing:.15em}
 #dr-form{display:flex;gap:8px}
 #dr-in{flex:1;font-size:18px;border-radius:99px;padding:10px 18px}
 #dr-form button{padding:10px 18px;font-size:16px}
+/* ひとりモード */
+#g-score:empty{display:none}
+.b-lemon{background:var(--lemon)}
+.solo-note{background:var(--lemon-l);border:3px dashed var(--line);border-radius:20px;padding:10px 18px;font-weight:700;margin:16px 0 0}
+.card{cursor:pointer}
+/* タイピング：モード選び */
+.modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:6px 0 16px}
+@media(max-width:900px){.modes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mode{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;border-radius:24px;padding:16px 16px 18px;color:var(--ink);background:var(--soda-l);box-shadow:0 6px 0 var(--line)}
+.mode:nth-child(2){background:var(--ichigo-l)}.mode:nth-child(3){background:var(--peach)}
+.mode.coop{background:var(--lemon);color:#3b2350}
+.mode.on{outline:5px solid var(--lemon);outline-offset:4px}.mode.coop.on{outline-color:var(--soda)}
+.mode .who{display:flex;align-items:center;gap:4px;font:15px var(--pop)}
+.mode .who svg{width:42px;height:38px}
+.mode .heart{color:var(--ichigo);font-size:22px}
+.mode .nm{font:19px/1.3 var(--pop);display:flex;gap:8px;align-items:center}
+.mode .ds{font:700 14px/1.6 "Zen Maru Gothic",sans-serif;opacity:.85}
+.ty.result .kj small{display:block;font:700 18px/1.8 "Zen Maru Gothic",sans-serif;color:var(--mute)}
+/* タイピング：60秒スコア */
+.tallies{display:grid;grid-template-columns:1fr auto 1fr;gap:20px;align-items:center;margin-top:24px}
+.tally{display:grid;justify-items:center;border:3px solid var(--line);border-radius:24px;padding:12px;box-shadow:0 6px 0 var(--line);font-weight:700}
+.tally.t1{background:var(--soda-l)}.tally.t2{background:var(--ichigo-l)}
+.tally svg{width:54px;height:48px}
+.tally b{font:52px/1.1 var(--pop)}
+.tally small{color:var(--mute)}
+/* タイピング：ふたりで片付け（やることリスト） */
+.coop-top{display:flex;gap:16px;align-items:center;margin:22px 0 14px;font-weight:700}
+.coop-top b{font:20px var(--pop)}
+.todo{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.tk{position:relative;background:var(--lemon-l);border:3px solid var(--line);border-radius:6px 6px 18px 6px;padding:10px 10px 16px;font-weight:700;font-size:14px;line-height:1.45;min-height:64px;overflow:hidden;box-shadow:0 4px 0 var(--line)}
+.tk:nth-child(odd){transform:rotate(-1deg)}.tk:nth-child(even){transform:rotate(.8deg)}
+.tk svg{width:30px;height:27px;float:right;margin:-4px -4px 0 4px}
+.tk i{position:absolute;left:0;bottom:0;height:7px;width:calc(var(--v) * 100%);transition:width .12s}
+.tk.by0{background:var(--soda-l);outline:3px solid var(--soda);transform:rotate(0) scale(1.04)}.tk.by0 i{background:var(--soda)}
+.tk.by1{background:var(--ichigo-l);outline:3px solid var(--ichigo);transform:rotate(0) scale(1.04)}.tk.by1 i{background:var(--ichigo)}
+.tk.done{opacity:.6}
+.tk.done span{text-decoration:line-through 2px}
+.tk.done::after{content:"済";position:absolute;right:8px;bottom:6px;width:38px;height:38px;border:3px solid #e2466f;border-radius:50%;color:#e2466f;font:20px/32px var(--pop);text-align:center;transform:rotate(-14deg);background:rgba(255,255,255,.5)}
 /* おもちカーリング */
 #ccv{touch-action:none;cursor:grab}
 #ccv:active{cursor:grabbing}
@@ -208,8 +246,9 @@ td.g{font:24px var(--pop);letter-spacing:.15em}
       <div class="row">
         <button id="b-create" class="b-soda"><kbd>1</kbd>部屋を作る</button>
         <button id="b-join" class="b-ichigo"><kbd>2</kbd>部屋に入る</button>
+        <button id="b-solo" class="b-lemon"><kbd>3</kbd>ひとりで試す</button>
       </div>
-      <p class="sub">キーボードの 1 か 2 を押してください。</p>
+      <p class="sub">キーボードの 1・2・3 を押してください。「ひとりで試す」では、CPU を相手に全部のゲームを下見できます。</p>
     </div>
     <div id="hero-art"></div>
   </div>
@@ -218,7 +257,8 @@ td.g{font:24px var(--pop);letter-spacing:.15em}
     <div class="code" id="code">····</div>
     <p>このルームコードをあいてに伝えるか、下の URL を送ってください。</p>
     <div class="row"><input id="url" readonly aria-label="共有用URL"><button id="b-copy" class="b-lemon" style="background:var(--lemon)"><kbd>C</kbd>URLをコピー</button></div>
-    <p class="sub"><kbd>Esc</kbd> 最初の画面に戻る</p>
+    <div class="row"><button id="b-solo2" class="b-lemon"><kbd>3</kbd>待っている間ひとりで遊ぶ</button></div>
+    <p class="sub">あいてが入ってきたら、自動でふたりのメニューに切り替わります。<kbd>Esc</kbd> 最初の画面に戻る</p>
   </div>
   <div id="lb-join" class="panel" hidden>
     <label for="in-code"><b>あいての画面に出ているルームコード（4文字）</b></label>
@@ -230,6 +270,7 @@ td.g{font:24px var(--pop);letter-spacing:.15em}
 
 <section id="menu" hidden>
   <h2>なにして遊ぶ？</h2>
+  <p id="solo-note" class="solo-note" hidden>ひとりモードです。あいては CPU のいちごが務めます。つながる前の下見や練習にどうぞ。<kbd>Esc</kbd> 最初の画面に戻る</p>
   <div id="cards" class="cards"></div>
   <p class="sub">数字キーの <kbd>1</kbd>〜<kbd>6</kbd>、または <kbd>←</kbd><kbd>→</kbd> で選んで <kbd>Enter</kbd>。どちらのPCからでも選べます。</p>
 </section>
@@ -290,7 +331,8 @@ $('#hero-art').innerHTML = `<svg viewBox="0 0 420 300" aria-hidden="true">
 $('#logo').insertAdjacentHTML('afterbegin', face(0) + face(1));
 
 let peer = null, conn = null, role = null, scene = 'lobby', S = null, SEC = [null, null], code = '';
-let rtt = null, lastEv = 0;
+let rtt = null, lastEv = 0, SOLO = false;
+const live = () => SOLO || !!(conn && conn.open);
 const me = () => role === 'host' ? 0 : 1;
 const chip = (p, happy) => `<span class="chip c${p + 1}">${face(p, happy)}${NAMES[p]}</span>`;
 const keys = new Set();
@@ -322,8 +364,16 @@ function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add
 function send(m) { if (conn && conn.open) conn.send(m); }
 function setStatus() {
   const st = $('#status');
-  if (conn && conn.open) st.innerHTML = `${face(me())}つながっています　あなたは${NAMES[me()]}` + (rtt != null ? `　通信 ${rtt}ms` : '');
+  if (SOLO) st.innerHTML = `${face(0)}ひとりモード（あいては CPU）` + (peer && !peer.destroyed && code ? `　部屋 ${code} であいてを待っています` : '');
+  else if (conn && conn.open) st.innerHTML = `${face(me())}つながっています　あなたは${NAMES[me()]}` + (rtt != null ? `　通信 ${rtt}ms` : '');
   else st.textContent = role === 'host' ? 'あいてを待っています' : 'まだつながっていません';
+}
+/* ひとりモード：つながっていなくても、CPU のいちごを相手に遊べる */
+function solo() { SOLO = true; if (!role) role = 'host'; setStatus(); SFX.start(); setScene('menu'); }
+function leaveSolo() {
+  SOLO = false; S = null;
+  if (peer && !peer.destroyed && role === 'host') showLobby('host'); else { role = null; showLobby('start'); }
+  setStatus();
 }
 function newCode() { let c = ''; for (let i = 0; i < 4; i++) c += ABC[rnd(ABC.length)]; return c; }
 
@@ -366,6 +416,7 @@ function join(c) {
 function wire() {
   conn.on('open', () => {
     $('#lb-msg').textContent = '';
+    if (SOLO) { SOLO = false; toast('あいてが来ました！メニューに戻ります'); }
     setStatus(); SFX.start();
     if (role === 'host') setScene('menu');
   });
@@ -447,6 +498,7 @@ function showScene() {
   $('#play').hidden = !GAMES[scene];
   if (document.activeElement) document.activeElement.blur();
   const g = GAMES[scene];
+  $('#stage').onclick = null;
   if (g) { $('#g-title').textContent = g.name; $('#g-hint').innerHTML = g.hint + '　<kbd>Esc</kbd> メニューに戻る'; $('#stage').innerHTML = ''; $('#g-score').innerHTML = ''; g.enter && g.enter(); }
   lastEv = S && S.ev ? S.ev[0] : 0;
   render();
@@ -470,8 +522,9 @@ const ORDER = ['hockey', 'typing', 'four', 'hb', 'draw', 'curl'];
 function renderMenu() {
   $('#cards').innerHTML = ORDER.map((k, i) => {
     const g = GAMES[k];
-    return `<div class="card${i === menuSel ? ' sel' : ''}">${g.icon}<h3><kbd>${i + 1}</kbd>${g.name}</h3><p>${g.desc}</p></div>`;
+    return `<div class="card${i === menuSel ? ' sel' : ''}" data-i="${i}">${g.icon}<h3><kbd>${i + 1}</kbd>${g.name}</h3><p>${g.desc}</p></div>`;
   }).join('');
+  $('#solo-note').hidden = !SOLO;
 }
 
 /* =====================================================
@@ -502,6 +555,18 @@ function hkMove(p, side) {
   const { W, H, PR } = HK;
   p.x = side === 0 ? Math.max(PR, Math.min(W / 2 - PR, p.x)) : Math.max(W / 2 + PR, Math.min(W - PR, p.x));
   p.y = Math.max(PR, Math.min(H - PR, p.y));
+}
+/* CPU：パックが自分の陣地に来たら、後ろに回り込んで打ち返す */
+function hkCpu(s) {
+  const p = s.p[1], b = s.b, { W, H, PR, BR } = HK;
+  let tx = W - 130, ty = H / 2 + (b.y - H / 2) * .5;
+  if (s.st === 'play' && b.x > W / 2 - 60) {
+    if (b.x < p.x - 6) { tx = b.x + PR * .6; ty = b.y; }
+    else { tx = Math.min(W - PR, b.x + PR + BR + 12); ty = b.y + (p.y < b.y ? -1 : 1) * (PR + BR + 8); }
+  }
+  const dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy);
+  if (d > 0) { const st = Math.min(d, 5.5); p.x += dx / d * st; p.y += dy / d * st; }
+  p.x = Math.max(W / 2 + PR, Math.min(W - PR, p.x)); p.y = Math.max(PR, Math.min(H - PR, p.y));
 }
 function hkGoal(s, scorer) {
   s.sc[scorer]++; ev(s, 'goal');
@@ -535,6 +600,7 @@ const hockey = {
       const s = S, { W, H, PR, BR, GOAL } = HK;
       if (!hkPrev) hkPrev = s.p.map(p => ({ ...p }));
       if (s.st !== 'over') hkMove(s.p[0], 0);
+      if (SOLO && s.st !== 'over') hkCpu(s);
       const pv = s.p.map((p, i) => ({ x: p.x - hkPrev[i].x, y: p.y - hkPrev[i].y }));
       hkPrev = s.p.map(p => ({ ...p }));
       if (s.st === 'cd') { if (--s.cd <= 0) { s.st = 'play'; ev(s, 'start'); } }
@@ -727,64 +793,204 @@ class Typer {
   kanaDone() { return this.u.slice(0, this.i).map(x => x.k).join(''); }
   prog() { return this.i / this.u.length; }
 }
-let typer = null, tyRound = -1, tyWarn = false;
+const TYMODES = [
+  { id: 'race', name: '早打ち勝負', desc: '同じお題を先に打ち切ったほうが1点。5点先取。' },
+  { id: 'time', name: '60秒スコア', desc: '60秒間に打てた文字数で勝負。お題は2人とも同じ順番。' },
+  { id: 'task', name: 'タスクレース', desc: '決まった10問を、先に全部打ち終えたほうの勝ち。' },
+  { id: 'coop', name: 'ふたりで片付け', desc: '「やることリスト」を手分けして、時間内に全部片付ける。ステージが進むほど忙しい。', coop: true },
+];
+const TY_TIME = 60, TY_TASKS = 10;
+let typer = null, tyKey = '', tyWarn = false, tyMiss = 0, tyGid = -1;
+let tyCpuK = '', tyCpuC = 0, tyCpuAt = 0;
 function tyNext(s) {
   s.round++; s.q = s.deck[s.round % s.deck.length];
-  s.prog = [0, 0]; s.miss = [0, 0]; s.win = null; s.st = 'play'; ev(s, 'start');
+  s.prog = [0, 0]; s.win = null; s.st = 'play'; ev(s, 'start');
 }
+/* その人が今打つお題。key が変わったら新しいお題 */
+function tyPrompt(s, p) {
+  const g = s.gid + '-';
+  let t = null;
+  if (s.mode === 'race') t = s.round >= 0 ? { key: g + 'r' + s.round, r: s.round, q: s.q } : null;
+  else if (s.mode === 'time') t = { key: g + 'i' + s.idx[p], r: s.idx[p], q: s.deck[s.idx[p] % s.deck.length] };
+  else if (s.mode === 'task') t = s.idx[p] < TY_TASKS ? { key: g + 'i' + s.idx[p], r: s.idx[p], q: s.list[s.idx[p]] } : null;
+  else if (s.mode === 'coop') { const c = s.cur[p]; t = c >= 0 && s.tasks[c] ? { key: g + 'c' + c, r: c, q: s.tasks[c].q } : null; }
+  return t && PROMPTS[t.q] ? t : null;
+}
+function tyStart(s) {
+  s.gid++; Object.assign(s, { win: null, prog: [0, 0], miss: [0, 0], idx: [0, 0], cnt: [0, 0], done: [0, 0], st: 'wait', round: -1, tasks: [], cur: [-1, -1], el: 0, left: 0 });
+  shuffle(s.deck);
+  const g = s.gid;
+  if (s.mode === 'race') { later(1800, s2 => { if (s2.gid === g) tyNext(s2); }); return; }
+  if (s.mode === 'coop') { s.stage = 1; s.qi = 0; coopStage(s); return; }
+  if (s.mode === 'task') s.list = s.deck.slice(0, TY_TASKS);
+  if (s.mode === 'time') s.left = TY_TIME;
+  later(1800, s2 => { if (s2.gid === g) { s2.st = 'play'; ev(s2, 'start'); } });
+}
+/* 協力モードの1ステージ：やることの数が増え、1個あたりの時間は短くなる */
+function coopStage(s) {
+  const n = Math.min(20, 6 + 2 * s.stage), per = Math.max(1.6, 5 - .6 * (s.stage - 1));
+  s.tasks = [...Array(n)].map(() => ({ q: s.deck[(s.qi++) % s.deck.length], by: -1, v: 0, d: 0 }));
+  s.tasks[0].by = 0; s.tasks[1].by = 1; s.cur = [0, 1];
+  s.left = Math.round(n * per); s.total = s.left; s.st = 'wait'; s.gid++;
+  const g = s.gid;
+  later(2600, s2 => { if (s2.gid === g) { s2.st = 'play'; ev(s2, 'start'); } });
+}
+const clockHtml = (left, total) => `<div class="clock" style="background:conic-gradient(${left <= 10 ? 'var(--ichigo)' : 'var(--soda)'} ${Math.round(left / Math.max(1, total) * 100)}%, var(--lilac) 0)"><span>${left}</span></div>`;
+
 const typing = {
-  name: 'タイピング対戦',
-  desc: '同じお題をローマ字で先に打ち切ったほうが1点。5点先取。',
-  hint: '日本語入力（IME）はオフにして、ローマ字で打つ。「し」は shi でも si でもOK。決着したら <kbd>Enter</kbd> でもう一度',
+  name: 'ふたりでタイピング',
+  desc: '早打ち・60秒スコア・タスクレースの対戦と、2人で片付ける協力モード。',
+  hint: '日本語入力（IME）はオフにして、ローマ字で打つ。「し」は shi でも si でもOK。終わったら <kbd>Enter</kbd> でもう一度、<kbd>Tab</kbd> でモードを選び直す',
   icon: `<svg viewBox="0 0 240 120"><rect width="240" height="120" fill="#fff8d6"/><text x="120" y="44" text-anchor="middle" font-size="28" fill="#3b2350" font-family="Mochiy Pop One,sans-serif">お餅</text><text x="120" y="70" text-anchor="middle" font-size="17" font-weight="700" font-family="monospace" fill="#45bdf7">omo<tspan fill="#b9a9cc">chi</tspan></text><rect x="26" y="86" width="188" height="10" rx="5" fill="#fff" stroke="#3b2350" stroke-width="2.5"/><rect x="26" y="86" width="120" height="10" rx="5" fill="#45bdf7" stroke="#3b2350" stroke-width="2.5"/><rect x="26" y="102" width="188" height="10" rx="5" fill="#fff" stroke="#3b2350" stroke-width="2.5"/><rect x="26" y="102" width="70" height="10" rx="5" fill="#ff6f9f" stroke="#3b2350" stroke-width="2.5"/>${placed(face(0, true), 130, 72, 30)}${placed(face(1), 80, 88, 30)}</svg>`,
-  init() { return { sc: [0, 0], st: 'wait', round: -1, q: 0, deck: shuffle([...PROMPTS.keys()]), prog: [0, 0], miss: [0, 0], win: null, to: 5 }; },
-  start(s) { later(1800, tyNext); },
-  enter() { typer = null; tyRound = -1; tyWarn = false; },
+  init() { return { mode: null, st: 'pick', gid: 0, sc: null, round: -1, q: 0, deck: shuffle([...PROMPTS.keys()]), prog: [0, 0], miss: [0, 0], win: null, to: 5, idx: [0, 0], cnt: [0, 0], done: [0, 0], left: 0, total: 0, el: 0, list: [], tasks: [], cur: [-1, -1], stage: 0, qi: 0, best: 0 }; },
+  enter() {
+    typer = null; tyKey = ''; tyWarn = false; tyGid = -1; tyCpuK = '';
+    $('#stage').onclick = e => { const b = e.target.closest('[data-mode]'); if (b && S && (S.st === 'pick' || S.st === 'over')) act({ k: 'mode', v: +b.dataset.mode }); };
+  },
   act(s, p, a) {
-    if (a.k === 'prog' && a.r === s.round) { s.prog[p] = num(a.v, 0, 1); s.miss[p] = Math.floor(num(a.m, 0, 9999)); return true; }
-    if (a.k === 'done' && a.r === s.round && s.st === 'play') {
-      s.sc[p]++; s.win = p; s.prog[p] = 1;
-      if (s.sc[p] >= s.to) { s.st = 'over'; ev(s, 'win'); }
-      else { s.st = 'won'; ev(s, 'ok'); later(1800, tyNext); }
+    if (a.k === 'mode' && (s.st === 'pick' || s.st === 'over')) {
+      const md = TYMODES[a.v]; if (!md || !Number.isInteger(a.v)) return false;
+      s.mode = md.id; s.sc = md.coop ? null : [0, 0]; tyStart(s); return true;
+    }
+    if (a.k === 'pick' && s.st === 'over') { s.st = 'pick'; return true; }
+    if (a.k === 'again' && s.st === 'over') { if (s.mode === 'race') s.sc = [0, 0]; tyStart(s); return true; }
+    if (s.st !== 'play' || (a.k !== 'prog' && a.k !== 'done')) return false;
+    const t = tyPrompt(s, p); if (!t || a.r !== t.r) return false;
+    const L = PROMPTS[t.q][1].length;
+    s.miss[p] = Math.floor(num(a.m, 0, 9999));
+    if (a.k === 'prog') {
+      const v = num(a.v, 0, 1);
+      if (s.mode === 'coop') s.tasks[t.r].v = v; else s.prog[p] = v;
+      if (s.mode === 'time') s.cnt[p] = s.done[p] + Math.floor(v * L);
       return true;
     }
-    if (a.k === 'again' && s.st === 'over') { s.sc = [0, 0]; s.st = 'wait'; s.win = null; s.prog = [0, 0]; shuffle(s.deck); later(1200, tyNext); return true; }
-    return false;
+    // done
+    if (s.mode === 'race') {
+      s.sc[p]++; s.win = p; s.prog[p] = 1;
+      if (s.sc[p] >= s.to) { s.st = 'over'; ev(s, 'win'); }
+      else { s.st = 'won'; ev(s, 'ok'); const g = s.gid; later(1800, s2 => { if (s2.gid === g) tyNext(s2); }); }
+    } else if (s.mode === 'time') {
+      s.done[p] += L; s.cnt[p] = s.done[p]; s.idx[p]++; s.prog[p] = 0; ev(s, 'ok');
+    } else if (s.mode === 'task') {
+      s.idx[p]++; s.prog[p] = 0;
+      if (s.idx[p] >= TY_TASKS) { s.st = 'over'; s.win = p; s.sc[p]++; ev(s, 'win'); } else ev(s, 'ok');
+    } else {
+      const tk = s.tasks[t.r]; tk.d = 1; tk.v = 1;
+      const nx = s.tasks.findIndex(x => x.by < 0);
+      s.cur[p] = nx; if (nx >= 0) s.tasks[nx].by = p;
+      if (s.tasks.every(x => x.d)) {
+        s.st = 'clear'; s.best = Math.max(s.best, s.stage); ev(s, 'win');
+        const g = s.gid; later(3200, s2 => { if (s2.gid === g) { s2.stage++; coopStage(s2); } });
+      } else ev(s, 'ok');
+    }
+    return true;
+  },
+  sec() {
+    const s = S; if (!s || s.st !== 'play') return;
+    if (s.mode === 'task') { s.el++; push(); return; }
+    if (s.mode !== 'time' && s.mode !== 'coop') return;
+    s.left--;
+    if (s.left <= 0) {
+      s.left = 0; s.st = 'over';
+      if (s.mode === 'time') { s.win = s.cnt[0] === s.cnt[1] ? 'draw' : s.cnt[0] > s.cnt[1] ? 0 : 1; if (s.win !== 'draw') s.sc[s.win]++; ev(s, 'win'); }
+      else ev(s, 'bad');
+    }
+    push();
+  },
+  /* ひとりモードのCPU：1文字ずつ一定のペースで打つ */
+  cpu(s) {
+    if (s.st !== 'play') return;
+    const t = tyPrompt(s, 1); if (!t) return;
+    const now = performance.now();
+    if (t.key !== tyCpuK) { tyCpuK = t.key; tyCpuC = 0; tyCpuAt = now + 700 + Math.random() * 500; return; }
+    if (now < tyCpuAt) return;
+    const L = PROMPTS[t.q][1].length;
+    tyCpuC++; tyCpuAt = now + 260 + Math.random() * 280;
+    hostAct(1, tyCpuC >= L ? { k: 'done', r: t.r, m: 0 } : { k: 'prog', r: t.r, v: tyCpuC / L, m: 0 });
   },
   render() {
-    const s = S, m = me();
-    if (!PROMPTS[s.q]) s.q = 0;
-    if (s.round !== tyRound && s.round >= 0) { tyRound = s.round; typer = new Typer(PROMPTS[s.q][1]); }
+    const s = S, m = me(), o = 1 - m, you = p => p === m ? 'あなた' : NAMES[p];
+    if (s.gid !== tyGid && s.st === 'wait') { tyGid = s.gid; tyMiss = 0; }
+    if (s.st === 'pick') {
+      typer = null; tyKey = '';
+      $('#stage').innerHTML = `<p class="big">どのモードで遊ぶ？</p><div class="modes">${TYMODES.map((md, i) => `
+        <button type="button" class="mode${md.coop ? ' coop' : ''}${s.mode === md.id ? ' on' : ''}" data-mode="${i}">
+          <span class="who">${face(0, md.coop)}${md.coop ? '<b class="heart">♥</b>' : '<b>VS</b>'}${face(1, md.coop)}</span>
+          <span class="nm"><kbd>${i + 1}</kbd>${md.name}</span><span class="ds">${md.desc}</span></button>`).join('')}</div>
+        <p class="sub" style="text-align:center">数字キーの <kbd>1</kbd>〜<kbd>4</kbd> か、クリックで選ぶ。どちらのPCからでも選べます。</p>`;
+      return;
+    }
+    const t = tyPrompt(s, m);
+    if (!t) { typer = null; tyKey = ''; }
+    else if (t.key !== tyKey) { tyKey = t.key; typer = new Typer(PROMPTS[t.q][1]); }
+    const md = TYMODES.find(x => x.id === s.mode) || TYMODES[0];
     let main = '';
-    if (s.st === 'wait') main = `<div class="ty"><div class="kj">まもなく始まるよ</div><p class="kn">日本語入力をオフにして待っていてください</p></div>`;
-    else if (typer) {
-      const [kj, kn] = PROMPTS[s.q], kd = typer.kanaDone();
+    if (s.st === 'wait') {
+      const intro = s.mode === 'coop' ? `ステージ ${s.stage}：やること ${s.tasks.length}個を ${s.left}秒で`
+        : s.mode === 'time' ? `${TY_TIME}秒で、何文字打てるかな`
+        : s.mode === 'task' ? `${TY_TASKS}問を先に打ち終えたら勝ち` : '同じお題を先に打ち切ったら1点';
+      main = `<div class="ty"><p class="kn">${md.name}</p><div class="kj">${intro}</div><p class="kn">日本語入力をオフにして待っていてください</p></div>`;
+    } else if (s.st === 'over') {
+      let r;
+      if (s.mode === 'coop') r = `ステージ ${s.stage} で時間切れ…<small>クリアしたステージ：${s.stage - 1}　これまでの最高：${s.best}</small>`;
+      else if (s.win === 'draw') r = `引き分け！<small>${s.cnt[0]}文字 と ${s.cnt[1]}文字</small>`;
+      else {
+        r = s.win === m ? '<span class="hop">あなたの勝ち！</span>' : chip(s.win, true) + ' の勝ち';
+        if (s.mode === 'time') r += `<small>${you(0)} ${s.cnt[0]}文字　${you(1)} ${s.cnt[1]}文字</small>`;
+        if (s.mode === 'task') r += `<small>タイム ${s.el}秒</small>`;
+      }
+      main = `<div class="ty result"><div class="kj">${r}</div><p class="kn"><kbd>Enter</kbd> もう一度　<kbd>Tab</kbd> モードを選び直す</p></div>`;
+    } else if (s.st === 'clear') {
+      main = `<div class="banner">ステージ ${s.stage} クリア！<small>のこり ${s.left}秒。次はもっと忙しくなるよ</small></div>`;
+    } else if (typer) {
+      const [kj, kn] = PROMPTS[t.q], kd = typer.kanaDone();
       let note = '';
       if (s.st === 'won') note = `<p class="big">${s.win === m ? 'あなたが先取！' : chip(s.win, true) + ' が先取'}</p>`;
-      if (s.st === 'over') note = `<p class="big">${s.win === m ? 'あなたの勝ち！' : chip(s.win, true) + ' の勝ち'}　<kbd>Enter</kbd> でもう一度</p>`;
       main = `<div class="ty p${m + 1}" id="tybox"><div class="kj">${esc(kj)}</div>
         <p class="kn"><i>${esc(kd)}</i>${esc(kn.slice(kd.length))}</p>
         <div class="rm"><em>${esc(typer.typed)}</em><span>${esc(typer.rest())}</span></div>
         ${tyWarn ? '<p><span class="warn">日本語入力がオンになっています。英数入力に切り替えてください</span></p>' : ''}${note}</div>`;
+    } else {
+      main = `<div class="ty"><div class="kj">あなたの分はおわり！</div><p class="kn">のこりは ${chip(o)} が打っています</p></div>`;
     }
-    const lanes = [0, 1].map(p => {
-      const pc = Math.round(s.prog[p] * 100), happy = s.win === p;
-      return `<div class="lane"><div class="track"><i style="width:${pc}%;background:${COL[p]}"></i>${face(p, happy).replace('<svg ', `<svg style="left:${pc}%" `)}</div><span>${p === m ? 'あなた' : NAMES[p]}　ミス ${s.miss[p]}</span></div>`;
-    }).join('');
-    $('#stage').innerHTML = main + `<div class="race">${lanes}</div>`;
+    let side = '';
+    if (s.mode === 'race' || s.mode === 'task') {
+      side = `<div class="race">${[0, 1].map(p => {
+        const v = s.mode === 'race' ? s.prog[p] : Math.min(1, (s.idx[p] + s.prog[p]) / TY_TASKS), pc = Math.round(v * 100), happy = s.win === p;
+        const lab = s.mode === 'task' ? `${Math.min(s.idx[p], TY_TASKS)} / ${TY_TASKS}問` : '';
+        return `<div class="lane"><div class="track"><i style="width:${pc}%;background:${COL[p]}"></i>${face(p, happy).replace('<svg ', `<svg style="left:${pc}%" `)}</div><span>${you(p)}　${lab}　ミス ${s.miss[p]}</span></div>`;
+      }).join('')}</div>${s.mode === 'task' && s.st === 'play' ? `<p class="sub" style="text-align:center">タイム ${s.el}秒</p>` : ''}`;
+    } else if (s.mode === 'time') {
+      const tally = p => `<div class="tally t${p + 1}">${face(p, s.win === p)}<span>${you(p)}</span><b>${s.cnt[p]}</b><small>文字　ミス ${s.miss[p]}</small></div>`;
+      side = `<div class="tallies">${tally(0)}${clockHtml(s.left, TY_TIME)}${tally(1)}</div>`;
+    } else if (s.mode === 'coop') {
+      const left = s.tasks.filter(x => !x.d).length;
+      side = `<div class="coop-top">${clockHtml(s.left, s.total)}<div><b>ステージ ${s.stage}</b>　やることリスト　のこり ${left} / ${s.tasks.length}個
+          <div class="sub">それぞれ自分の分を打ち終えると、次のやることを自動で引き受けます</div></div></div>
+        <div class="todo">${s.tasks.map(x => {
+          const pr = PROMPTS[x.q] ? PROMPTS[x.q][0] : '';
+          return `<div class="tk${x.d ? ' done' : x.by >= 0 ? ' by' + x.by : ''}" style="--v:${x.v}">${!x.d && x.by >= 0 ? face(x.by) : ''}<span>${esc(pr)}</span><i></i></div>`;
+        }).join('')}</div>`;
+    }
+    $('#stage').innerHTML = main + side;
   },
   key(e) {
     const s = S;
-    if (e.key === 'Enter' && s.st === 'over') return act({ k: 'again' });
+    if (s.st === 'pick') { if (/^[1-4]$/.test(e.key)) act({ k: 'mode', v: +e.key - 1 }); return; }
+    if (s.st === 'over') {
+      if (e.key === 'Enter') act({ k: 'again' });
+      else if (e.key === 'Tab') { e.preventDefault(); act({ k: 'pick' }); }
+      return;
+    }
     if (s.st !== 'play' || !typer || typer.done()) return;
     if (e.isComposing || e.keyCode === 229 || e.key === 'Process') { if (!tyWarn) { tyWarn = true; render(); } return; }
     if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey) return;
     e.preventDefault();
     tyWarn = false;
     const ok = typer.key(e.key.toLowerCase());
-    if (!ok) { SFX.bad(); const b = $('#tybox'); if (b) { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); } }
-    act({ k: 'prog', r: s.round, v: typer.prog(), m: typer.miss });
-    if (typer.done()) act({ k: 'done', r: s.round });
+    if (!ok) { tyMiss++; SFX.bad(); const b = $('#tybox'); if (b) { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); } }
+    const t = tyPrompt(s, me()); if (!t) return;
+    act(typer.done() ? { k: 'done', r: t.r, m: tyMiss } : { k: 'prog', r: t.r, v: typer.prog(), m: tyMiss });
     if (role === 'guest') render();
   },
 };
@@ -805,14 +1011,30 @@ function c4Line(b, idx) {
   }
   return null;
 }
-let c4Last = -1;
+let c4Last = -1, c4CpuAt = 0;
+function c4Drop(b, c, v) { for (let r = C4R - 1; r >= 0; r--) if (!b[r * C4C + c]) { const nb = [...b]; nb[r * C4C + c] = v; return [nb, r * C4C + c]; } return null; }
+/* CPU：勝てる手 → 相手の勝ちを防ぐ手 → 相手に勝ちを渡さない手（中央寄り）の順に選ぶ */
+function c4Pick(b) {
+  const cols = [3, 2, 4, 1, 5, 0, 6].filter(c => !b[c]);
+  for (const v of [2, 1]) for (const c of cols) { const r = c4Drop(b, c, v); if (c4Line(r[0], r[1])) return c; }
+  const safe = cols.filter(c => { const nb = c4Drop(b, c, 2)[0]; return !cols.some(c2 => { const r2 = c4Drop(nb, c2, 1); return r2 && c4Line(r2[0], r2[1]); }); });
+  const pool = safe.length ? safe : cols;
+  return Math.random() < .65 ? pool[0] : pool[rnd(pool.length)];
+}
 const four = {
   name: '重力四目並べ',
   desc: 'おもちを上から落として、縦・横・ななめに4つ並べたら勝ち。',
   hint: '<kbd>←</kbd><kbd>→</kbd> で列を選び、<kbd>Enter</kbd>・<kbd>Space</kbd>・<kbd>↓</kbd> のどれかで落とす。決着したら <kbd>Enter</kbd> でもう一度',
   icon: `<svg viewBox="0 0 240 120"><rect width="240" height="120" fill="#8c6fe0"/>${[...Array(21)].map((_, i) => { const r = Math.floor(i / 7), c = i % 7; const v = (r === 2 && c > 0 && c < 5) ? 0 : (r === 2 && c === 5) || (r === 1 && c === 2) || (r === 1 && c === 3) ? 1 : (r === 1 && c === 4) ? 0 : -1; const cx = 30 + c * 30, cy = 24 + r * 34; return v < 0 ? `<circle cx="${cx}" cy="${cy}" r="12" fill="#f1eaff"/>` : placed(face(v, r === 2 && v === 0), cx - 15, cy - 14, 30); }).join('')}</svg>`,
   init() { return { b: Array(C4R * C4C).fill(0), turn: 0, first: 0, cur: [3, 3], win: null, line: [], sc: [0, 0], last: -1 }; },
-  enter() { c4Last = -1; },
+  enter() { c4Last = -1; c4CpuAt = 0; },
+  cpu(s) {
+    if (s.win !== null || s.turn !== 1) { c4CpuAt = 0; return; }
+    const now = performance.now();
+    if (!c4CpuAt) { c4CpuAt = now + 900; return; }
+    if (now < c4CpuAt) return;
+    c4CpuAt = 0; s.cur[1] = c4Pick(s.b); hostAct(1, { k: 'drop' });
+  },
   act(s, p, a) {
     if (a.k === 'mv') { s.cur[p] = Math.max(0, Math.min(C4C - 1, s.cur[p] + (a.d > 0 ? 1 : -1))); return true; }
     if (a.k === 'drop' && s.win === null && s.turn === p) {
@@ -862,6 +1084,8 @@ const four = {
 let hbPh = '', hbBanner = 0, hbInp = '', hbMine = '', hbGid = -1, hbMsg = '', hbMemo = Array(10).fill(0), hbMemoCur = -1;
 function hbJudge(g, sec) { let h = 0, b = 0; for (let i = 0; i < 3; i++) { if (g[i] === sec[i]) h++; else if (sec.includes(g[i])) b++; } return [h, b]; }
 const hbValid = v => typeof v === 'string' && /^\d{3}$/.test(v) && new Set(v).size === 3;
+const HB_ALL = [...Array(1000).keys()].map(i => String(i).padStart(3, '0')).filter(hbValid);
+let hbCpuAt = 0;
 function hbEnd(s) { s.ph = 'over'; s.reveal = [...SEC]; if (s.win !== 'draw') s.sc[s.win]++; ev(s, 'win'); }
 const hb = {
   name: '数字当てバトル',
@@ -869,7 +1093,18 @@ const hb = {
   hint: '数字キーで入力、<kbd>Backspace</kbd> で消す、<kbd>Enter</kbd> で決定。<kbd>Tab</kbd> でメモに移り、<kbd>←</kbd><kbd>→</kbd> で数字を選んで <kbd>Space</kbd> で印を付ける',
   icon: `<svg viewBox="0 0 240 120"><rect width="240" height="120" fill="#ffeef4"/>${['3', '8', '1'].map((d, i) => `<rect x="${40 + i * 56}" y="14" width="46" height="56" rx="14" fill="#fffdfa" stroke="#3b2350" stroke-width="4"/><text x="${63 + i * 56}" y="54" text-anchor="middle" font-size="30" font-family="Mochiy Pop One,sans-serif" fill="#3b2350">${d}</text>`).join('')}<text x="104" y="102" text-anchor="middle" font-size="17" font-weight="900" fill="#ff6f9f" font-family="Zen Maru Gothic,sans-serif">1ヒット <tspan fill="#45bdf7">2ブロー</tspan></text>${placed(face(1), 186, 74, 40)}</svg>`,
   init() { return { gid: 0, ph: 'set', ready: [0, 0], turn: 0, first: 0, hist: [[], []], last: false, win: null, sc: [0, 0], reveal: null }; },
-  enter() { hbGid = -1; hbPh = ''; hbBanner = 0; },
+  enter() { hbGid = -1; hbPh = ''; hbBanner = 0; hbCpuAt = 0; },
+  /* CPU：これまでのヒントと矛盾しない数字の中から選んで予想する */
+  cpu(s) {
+    if (s.ph === 'set' && !s.ready[1]) { hostAct(1, { k: 'set', v: HB_ALL[rnd(HB_ALL.length)] }); return; }
+    if (s.ph !== 'play' || s.turn !== 1) { hbCpuAt = 0; return; }
+    const now = performance.now();
+    if (!hbCpuAt) { hbCpuAt = now + 1500; return; }
+    if (now < hbCpuAt) return;
+    hbCpuAt = 0;
+    const ok = HB_ALL.filter(c => s.hist[1].every(h => { const [x, y] = hbJudge(h.g, c); return x === h.h && y === h.b; }));
+    hostAct(1, { k: 'guess', v: ok[rnd(ok.length)] || HB_ALL[0] });
+  },
   act(s, p, a) {
     if (a.k === 'set' && s.ph === 'set' && !s.ready[p] && hbValid(a.v)) {
       SEC[p] = a.v; s.ready[p] = 1;
@@ -979,7 +1214,7 @@ function drPick(s) {
 }
 function drNext(s) {
   if (s.round >= s.rounds) { s.st = 'over'; ev(s, 'win'); return; }
-  s.round++; s.drawer = (s.round - 1) % 2;
+  s.round++; s.drawer = SOLO ? 0 : (s.round - 1) % 2;
   drPick(s);
   Object.assign(s, { st: 'draw', left: DRT, h1: null, ans: null, log: [], gain: null });
   ev(s, 'start');
@@ -1037,6 +1272,7 @@ const draw = {
       } else ev(s, 'bad');
       return true;
     }
+    if (a.k === 'next' && SOLO && s.st === 'draw' && p === 0) { s.st = 'shown'; s.ans = toCodes(DRW[0]); ev(s, 'ok'); later(2600, drNext); return true; }
     if (a.k === 'skip' && s.st === 'draw' && p === s.drawer && s.skips[p] > 0) {
       s.skips[p]--; drPick(s); s.left = DRT; s.h1 = null; return true;
     }
@@ -1099,7 +1335,7 @@ const draw = {
     let note = '';
     if (drawing && mine) {
       const w = m === 0 ? (DRW ? DRW[0] : '') : fromCodes(s.wd);
-      note = `お題<big>${esc(w)}</big><small class="tip">文字は書かずに、絵だけで伝えよう</small>${s.skips[m] > 0 ? `<button type="button" class="skip" data-skip="1"><kbd>P</kbd>別のお題にする（あと${s.skips[m]}回）</button>` : ''}`;
+      note = `お題<big>${esc(w)}</big><small class="tip">文字は書かずに、絵だけで伝えよう</small>${SOLO ? '<small class="tip"><kbd>Enter</kbd> 描けたら次のお題へ</small>' : ''}${s.skips[m] > 0 ? `<button type="button" class="skip" data-skip="1"><kbd>P</kbd>別のお題にする（あと${s.skips[m]}回）</button>` : ''}`;
     } else if (drawing) {
       note = `何の絵かな？<big>${'○'.repeat(s.len)}</big><span>${s.len}文字${s.h1 ? `・最初の文字は「${esc(fromCodes([s.h1]))}」` : ''}</span>`;
     } else if (s.ans) note = `正解は<big>${esc(fromCodes(s.ans))}</big>`;
@@ -1119,10 +1355,12 @@ const draw = {
     if (canGuess && drFocus !== s.round) { drFocus = s.round; setTimeout(() => $('#dr-in') && $('#dr-in').focus(), 0); }
     // 絵の上のお知らせ
     const ov = $('#dr-ov'); let o = '';
-    if (s.st === 'ready') o = 'まもなく始まるよ<small>描く人と当てる人は、1回ごとに交代します</small>';
+    if (s.st === 'ready') o = SOLO ? 'まもなく始まるよ<small>ひとりのときは当てる人がいないので、お題を見て描く練習ができます</small>' : 'まもなく始まるよ<small>描く人と当てる人は、1回ごとに交代します</small>';
+    if (s.st === 'shown') o = `<span class="hop">描けた！</span><b>${esc(fromCodes(s.ans))}</b><small>次のお題にいくよ</small>`;
     if (s.st === 'got') { const g = s.log.find(l => l.ok); o = `<span class="hop">正解！</span><b>${esc(fromCodes(s.ans))}</b><small>${g ? chip(g.p, true) : ''} +${s.gain[0]}点　${chip(s.drawer, true)} +${s.gain[1]}点</small>`; }
     if (s.st === 'timeup') o = `時間切れ…<b>${esc(fromCodes(s.ans))}</b><small>次の回にいこう</small>`;
-    if (s.st === 'over') { const w = s.sc[0] === s.sc[1] ? null : s.sc[0] > s.sc[1] ? 0 : 1; o = `${w === null ? '引き分け！' : w === m ? '<span class="hop">あなたの勝ち！</span>' : chip(w, true) + ' の勝ち'}<small>${chip(0)} ${s.sc[0]}点　${chip(1)} ${s.sc[1]}点　<kbd>Enter</kbd> でもう一度</small>`; }
+    if (s.st === 'over' && SOLO) o = 'おつかれさま！<small>ふたりのときは、描いた絵をあいてが当てます。<kbd>Enter</kbd> でもう一度</small>';
+    else if (s.st === 'over') { const w = s.sc[0] === s.sc[1] ? null : s.sc[0] > s.sc[1] ? 0 : 1; o = `${w === null ? '引き分け！' : w === m ? '<span class="hop">あなたの勝ち！</span>' : chip(w, true) + ' の勝ち'}<small>${chip(0)} ${s.sc[0]}点　${chip(1)} ${s.sc[1]}点　<kbd>Enter</kbd> でもう一度</small>`; }
     ov.hidden = !o; ov.innerHTML = o;
   },
   key(e) {
@@ -1130,6 +1368,7 @@ const draw = {
     const s = S;
     if (s.st === 'over' && e.key === 'Enter') return act({ k: 'again' });
     if (!isDrawer()) return;
+    if (SOLO && e.key === 'Enter') return act({ k: 'next' });
     if (/^[1-6]$/.test(e.key)) drTool(+e.key - 1);
     else if (e.key === 'e' || e.key === 'E') drTool(6);
     else if (e.key === '[') { drSize = Math.max(0, drSize - 1); render(); }
@@ -1161,12 +1400,30 @@ function cuScore(s) {
     else { s2.end++; s2.first = 1 - s2.first; cuNew(s2); ev(s2, 'start'); }
   });
 }
+let cuCpuAt = 0, cuCpuKey = '', cuCpuPlan = null;
 const curl = {
   name: 'おもちカーリング',
   desc: 'おもちを引っぱって離して、的の真ん中へ。相手をはじき出してもOK。',
   hint: 'マウスで台の上を後ろに引っぱって離すと投げる。キーボードなら <kbd>↑</kbd><kbd>↓</kbd> で向き、<kbd>←</kbd><kbd>→</kbd> で強さ、<kbd>Enter</kbd> で投げる。決着したら <kbd>Enter</kbd> でもう一度',
   icon: `<svg viewBox="0 0 240 120"><rect width="240" height="120" fill="#f4fbff"/><line x1="0" y1="60" x2="240" y2="60" stroke="#d9ecfa" stroke-width="3"/><circle cx="178" cy="60" r="48" fill="#bfe6ff" stroke="#3b2350" stroke-width="3"/><circle cx="178" cy="60" r="31" fill="#fffdfa"/><circle cx="178" cy="60" r="16" fill="#ffd0e0"/><circle cx="178" cy="60" r="5" fill="#ffd84d"/><path d="M40 72 Q100 74 150 64" fill="none" stroke="#45bdf7" stroke-width="4" stroke-dasharray="3 9" stroke-linecap="round"/>${placed(face(1), 186, 28, 30)}${placed(face(0, true), 150, 46, 32)}${placed(face(0), 18, 58, 34)}</svg>`,
   init() { const s = { sc: [0, 0], end: 1, first: 0, win: null }; cuNew(s); return s; },
+  /* CPU：ふだんは的の中心へ。相手が中心に近いときは、強めに投げてはじき出しをねらう */
+  cpu(s) {
+    if (s.st !== 'aim' || s.turn !== 1) { cuCpuKey = ''; return; }
+    const k = s.end + '-' + s.left[1], now = performance.now();
+    if (k !== cuCpuKey) {
+      cuCpuKey = k; cuCpuAt = now + 1700;
+      const inH = o => cuDist(o) <= CU.HR[0] + CU.R, near = (a, b) => cuDist(a) - cuDist(b);
+      const opp = s.stones.filter(o => o.p === 0 && inH(o)).sort(near)[0], mine = s.stones.filter(o => o.p === 1).sort(near)[0];
+      let tx = CU.HX, ty = CU.HY, hard = false;
+      if (opp && (!mine || cuDist(opp) < cuDist(mine)) && Math.random() < .6) { tx = opp.x; ty = opp.y; hard = true; }
+      const d = Math.hypot(tx - CU.SX, ty - CU.SY), v = (-.5 + Math.sqrt(.25 + 2 * d / CU.MU)) * CU.MU;
+      const a = Math.max(-CU.AMAX, Math.min(CU.AMAX, Math.atan2(ty - CU.SY, tx - CU.SX) + (Math.random() - .5) * .035));
+      const pw = Math.max(.05, Math.min(1, v / CU.VMAX * (hard ? 1.45 : 1) * (1 + (Math.random() - .5) * .08)));
+      cuCpuPlan = { a, pw }; hostAct(1, { k: 'aim', a, pw });
+    }
+    if (now >= cuCpuAt && cuCpuPlan) { cuCpuAt = Infinity; hostAct(1, { k: 'shoot', ...cuCpuPlan }); }
+  },
   enter() {
     $('#stage').innerHTML = '<div class="cu"><canvas id="ccv" aria-label="カーリングのリンク"></canvas><p id="cu-st" class="big"></p></div>';
     cuAim = { a: 0, pw: 0 }; cuDrag = null; cuPtr = null; cuSent = ''; cuTurnKey = ''; cuStKey = '';
@@ -1320,17 +1577,19 @@ document.addEventListener('keydown', e => {
     const v = !$('#lb-start').hidden ? 'start' : !$('#lb-host').hidden ? 'host' : 'join';
     if (v === 'start') {
       if (e.key === '1') host();
+      if (e.key === '3') solo();
       if (e.key === '2') { e.preventDefault(); showLobby('join'); $('#lb-msg').textContent = ''; }
     } else if (v === 'host') {
       if (e.key === 'Escape') { if (peer) peer.destroy(); peer = null; role = null; showLobby('start'); setStatus(); }
       if (e.key === 'c' || e.key === 'C') copyUrl();
+      if (e.key === '3') solo();
     } else {
       if (e.key === 'Enter') join($('#in-code').value);
       if (e.key === 'Escape') { if (peer) peer.destroy(); peer = null; role = null; showLobby('start'); $('#lb-msg').textContent = ''; }
     }
     return;
   }
-  if (e.key === 'Escape') { if (scene !== 'menu') go('menu'); return; }
+  if (e.key === 'Escape') { if (scene !== 'menu') go('menu'); else if (SOLO) leaveSolo(); return; }
   if (scene === 'menu') {
     if (new RegExp('^[1-' + ORDER.length + ']$').test(e.key)) { menuSel = +e.key - 1; renderMenu(); go(ORDER[menuSel]); }
     else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { menuSel = (menuSel + 1) % ORDER.length; renderMenu(); }
@@ -1350,15 +1609,18 @@ function copyUrl() {
 $('#b-create').onclick = () => host();
 $('#b-join').onclick = () => { showLobby('join'); };
 $('#b-copy').onclick = copyUrl;
+$('#b-solo').onclick = solo; $('#b-solo2').onclick = solo;
+$('#cards').onclick = e => { const c = e.target.closest('.card'); if (c) { menuSel = +c.dataset.i; renderMenu(); go(ORDER[menuSel]); } };
 $('#in-code').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase(); });
 
 /* ---------- ループ ---------- */
 setInterval(() => {
-  if (!S || !conn || !conn.open) return;
+  if (!S || !live()) return;
   if (scene === 'hockey') hockey.tick();
   if (scene === 'curl' && role === 'host') curl.tick();
+  if (SOLO && GAMES[scene] && GAMES[scene].cpu) GAMES[scene].cpu(S);
 }, 1000 / 60);
-setInterval(() => { if (scene === 'draw' && role === 'host' && S && conn && conn.open) draw.sec(); }, 1000);
+setInterval(() => { const g = GAMES[scene]; if (role === 'host' && S && live() && g && g.sec) g.sec(); }, 1000);
 (function frame() {
   if (scene === 'hockey') hockey.draw();
   if (scene === 'curl') curl.draw();
