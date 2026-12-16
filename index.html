@@ -1635,6 +1635,8 @@ Object.defineProperty(window, 'mg', { get: () => ({ S, scene, role, rtt, CL }) }
 
 /* ---------- キー操作 ---------- */
 document.addEventListener('keydown', e => {
+  /* 日本語の変換中のキー（Esc で変換を取り消すなど）は、ゲームの操作として扱わない */
+  if (e.isComposing || e.keyCode === 229) return;
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key) && e.target.tagName !== 'INPUT') e.preventDefault();
   keys.add(e.code);
   if (scene === 'lobby') {
@@ -1720,6 +1722,11 @@ if (typeof Peer === 'undefined') $('#lb-msg').textContent = '通信ライブラ�
 <script src="games/sugo.js"></script>
 <script src="games/maze.js"></script>
 <script src="games/hilo.js"></script>
+<script src="games/mole.js"></script>
+<script src="games/flash.js"></script>
+<script src="games/bomb.js"></script>
+<script src="games/q20.js"></script>
+<script src="games/ishin.js"></script>
 <!-- GAMES -->
 <script>boot();</script>
 </body>
