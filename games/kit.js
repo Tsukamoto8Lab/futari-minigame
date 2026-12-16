@@ -178,3 +178,56 @@ addCss(`
 .panel2{background:var(--card);border:3px solid var(--line);border-radius:26px;box-shadow:0 7px 0 var(--line);padding:18px}
 .pill{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:99px;padding:2px 12px;font-weight:700;background:var(--card)}
 `);
+
+/* =====================================================
+   リアルタイムのゲーム（キャンバスで描くもの）の共通部品
+   ===================================================== */
+let rtPtr = null, rtDown = false, rtSentKey = '';
+/* キャンバスを置いて、マウスの位置をゲームの座標（W×H）で覚える */
+function rtSetup(W, H, label, extra = '') {
+  $('#stage').innerHTML = `<div class="rt" style="max-width:max(420px,calc((100vh - 240px) * ${(W / H).toFixed(3)}))"><canvas id="cv" aria-label="${label}"></canvas>${extra}</div>`;
+  const cv = $('#cv'); rtPtr = null; rtDown = false; rtSentKey = '';
+  const at = e => { const r = cv.getBoundingClientRect(); rtPtr = { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; };
+  cv.addEventListener('pointerenter', at); cv.addEventListener('pointermove', at);
+  cv.addEventListener('pointerleave', () => { rtPtr = null; });
+  cv.addEventListener('pointerdown', e => { at(e); rtDown = true; cv.setPointerCapture && cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointerup', () => { rtDown = false; });
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+  return cv;
+}
+/* 描く準備：画面の幅に合わせてキャンバスの大きさを決め、W×H の座標で描けるようにする */
+function rtCtx(W, H) {
+  const cv = $('#cv'); if (!cv) return null;
+  const dpr = devicePixelRatio || 1, cw = cv.clientWidth, ch = cw * H / W;
+  if (cv.width !== Math.round(cw * dpr)) { cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr); cv.style.height = ch + 'px'; }
+  const x = cv.getContext('2d'), k = cv.width / W;
+  x.setTransform(k, 0, 0, k, 0, 0); x.lineJoin = 'round'; x.lineCap = 'round';
+  return x;
+}
+/* 大きな文字（ふちどり付き） */
+function rtText(x, msg, cx, cy, size = 42, color = '#ffb800') {
+  x.font = `${size}px "Mochiy Pop One",sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.lineWidth = Math.max(6, size / 8); x.strokeStyle = '#fff'; x.strokeText(msg, cx, cy);
+  x.fillStyle = color; x.fillText(msg, cx, cy);
+  x.lineWidth = Math.max(2, size / 40); x.strokeStyle = PLUM; x.strokeText(msg, cx, cy);
+  x.textBaseline = 'alphabetic';
+}
+/* キャラの顔を描く（imgs は本体で作った画像） */
+function rtFace(x, p, cx, cy, w, happy = false) { x.drawImage(imgs[p][happy ? 1 : 0], cx - w / 2, cy - w * .5, w, w * .9); }
+function rtYou(x, cx, cy) { x.font = '16px "Mochiy Pop One",sans-serif'; x.textAlign = 'center'; x.lineWidth = 5; x.strokeStyle = '#fff'; x.strokeText('あなた', cx, cy); x.fillStyle = PLUM; x.fillText('あなた', cx, cy); }
+/* 押されている方向キー（矢印か WASD） */
+function rtDir() {
+  let dx = 0, dy = 0;
+  if (keys.has('ArrowLeft') || keys.has('KeyA')) dx--;
+  if (keys.has('ArrowRight') || keys.has('KeyD')) dx++;
+  if (keys.has('ArrowUp') || keys.has('KeyW')) dy--;
+  if (keys.has('ArrowDown') || keys.has('KeyS')) dy++;
+  return { dx, dy };
+}
+/* ゲストが自分の位置などをホストに送る（変わったときだけ） */
+function rtSend(a) { const k = JSON.stringify(a); if (k !== rtSentKey) { rtSentKey = k; send({ t: 'act', a }); } }
+/* 開始前のカウントダウン（s.cd はフレーム数）。0 になったら true */
+function rtCount(s) { if (s.cd > 0) { s.cd--; if (s.cd === 0) ev(s, 'start'); return false; } return true; }
+function rtCountText(x, s, W, H) { if (s.cd > 0 && s.st === 'play') rtText(x, String(Math.ceil(s.cd / 60)), W / 2, H / 2, 120); }
+function rtEnd(s, w) { s.st = 'over'; s.win = w; if (w === 0 || w === 1) s.sc[w]++; ev(s, w === 'fail' ? 'bad' : 'win'); }
+addCss(`.rt{position:relative;margin:auto}.rt canvas{width:100%;display:block;border-radius:26px;border:3px solid var(--line);box-shadow:0 8px 0 var(--line);touch-action:none}`);
