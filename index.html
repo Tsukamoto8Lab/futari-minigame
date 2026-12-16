@@ -194,7 +194,14 @@ td.g{font:24px var(--pop);letter-spacing:.15em}
 /* ひとりモード */
 #g-score:empty{display:none}
 .b-lemon{background:var(--lemon)}
-.solo-note{background:var(--lemon-l);border:3px dashed var(--line);border-radius:20px;padding:10px 18px;font-weight:700;margin:16px 0 0}
+.solo-note{background:var(--lemon-l);border:3px dashed var(--line);border-radius:20px;padding:10px 18px 14px;font-weight:700;margin:16px 0 0}
+.solo-note p{margin:0 0 10px}
+.lv{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.lv b{font:16px var(--pop);margin-inline-end:4px}
+.lv button{font-size:15px;padding:6px 14px;box-shadow:0 3px 0 var(--line);gap:6px;color:#e0a800;letter-spacing:-.1em}
+.lv button span{color:var(--ink);letter-spacing:0}
+.lv button.on{background:var(--lemon);outline:4px solid var(--soda);outline-offset:2px}
+.lv button.on span{color:#3b2350}
 .card{cursor:pointer}
 /* タイピング：モード選び */
 .modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:6px 0 16px}
@@ -270,7 +277,7 @@ td.g{font:24px var(--pop);letter-spacing:.15em}
 
 <section id="menu" hidden>
   <h2>なにして遊ぶ？</h2>
-  <p id="solo-note" class="solo-note" hidden>ひとりモードです。あいては CPU のいちごが務めます。つながる前の下見や練習にどうぞ。<kbd>Esc</kbd> 最初の画面に戻る</p>
+  <div id="solo-note" class="solo-note" hidden></div>
   <div id="cards" class="cards"></div>
   <p class="sub">数字キーの <kbd>1</kbd>〜<kbd>6</kbd>、または <kbd>←</kbd><kbd>→</kbd> で選んで <kbd>Enter</kbd>。どちらのPCからでも選べます。</p>
 </section>
@@ -332,6 +339,11 @@ $('#logo').insertAdjacentHTML('afterbegin', face(0) + face(1));
 
 let peer = null, conn = null, role = null, scene = 'lobby', S = null, SEC = [null, null], code = '';
 let rtt = null, lastEv = 0, SOLO = false;
+/* CPU の強さ：0 よわい / 1 ふつう / 2 つよい（このPCに覚えておく） */
+const CLN = ['よわい', 'ふつう', 'つよい'];
+let CL = 1; try { const v = localStorage.getItem('mg-cpu-level'); if (/^[012]$/.test(v || '')) CL = +v; } catch (e) {}
+const lv = arr => arr[CL];
+function setLevel(v) { CL = (v + 3) % 3; try { localStorage.setItem('mg-cpu-level', CL); } catch (e) {} setStatus(); renderMenu(); }
 const live = () => SOLO || !!(conn && conn.open);
 const me = () => role === 'host' ? 0 : 1;
 const chip = (p, happy) => `<span class="chip c${p + 1}">${face(p, happy)}${NAMES[p]}</span>`;
@@ -364,7 +376,7 @@ function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add
 function send(m) { if (conn && conn.open) conn.send(m); }
 function setStatus() {
   const st = $('#status');
-  if (SOLO) st.innerHTML = `${face(0)}ひとりモード（あいては CPU）` + (peer && !peer.destroyed && code ? `　部屋 ${code} であいてを待っています` : '');
+  if (SOLO) st.innerHTML = `${face(0)}ひとりモード（CPU の強さ：${CLN[CL]}）` + (peer && !peer.destroyed && code ? `　部屋 ${code} であいてを待っています` : '');
   else if (conn && conn.open) st.innerHTML = `${face(me())}つながっています　あなたは${NAMES[me()]}` + (rtt != null ? `　通信 ${rtt}ms` : '');
   else st.textContent = role === 'host' ? 'あいてを待っています' : 'まだつながっていません';
 }
@@ -524,7 +536,9 @@ function renderMenu() {
     const g = GAMES[k];
     return `<div class="card${i === menuSel ? ' sel' : ''}" data-i="${i}">${g.icon}<h3><kbd>${i + 1}</kbd>${g.name}</h3><p>${g.desc}</p></div>`;
   }).join('');
-  $('#solo-note').hidden = !SOLO;
+  const sn = $('#solo-note'); sn.hidden = !SOLO;
+  if (SOLO) sn.innerHTML = `<p>ひとりモードです。あいては CPU のいちごが務めます。つながる前の下見や練習にどうぞ。<kbd>Esc</kbd> 最初の画面に戻る</p>
+    <div class="lv"><b>CPU の強さ</b>${CLN.map((n, i) => `<button type="button" data-lv="${i}" class="${i === CL ? 'on' : ''}" aria-pressed="${i === CL}">${'★'.repeat(i + 1)}<span>${n}</span></button>`).join('')}<span class="sub"><kbd>Tab</kbd> で切り替え</span></div>`;
 }
 
 /* =====================================================
@@ -561,11 +575,16 @@ function hkCpu(s) {
   const p = s.p[1], b = s.b, { W, H, PR, BR } = HK;
   let tx = W - 130, ty = H / 2 + (b.y - H / 2) * .5;
   if (s.st === 'play' && b.x > W / 2 - 60) {
-    if (b.x < p.x - 6) { tx = b.x + PR * .6; ty = b.y; }
+    if (b.x < p.x - 6) {
+      /* つよい：あいてのゴールの方向へ打ち返せる位置から当てにいく */
+      let ux = 1, uy = 0;
+      if (CL === 2) { const gx = b.x, gy = b.y - H / 2, gl = Math.hypot(gx, gy) || 1; ux = gx / gl; uy = gy / gl; }
+      tx = b.x + ux * PR * .6; ty = b.y + uy * PR * .6;
+    }
     else { tx = Math.min(W - PR, b.x + PR + BR + 12); ty = b.y + (p.y < b.y ? -1 : 1) * (PR + BR + 8); }
   }
   const dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy);
-  if (d > 0) { const st = Math.min(d, 5.5); p.x += dx / d * st; p.y += dy / d * st; }
+  if (d > 0) { const st = Math.min(d, lv([3.6, 5.5, 7.5])); p.x += dx / d * st; p.y += dy / d * st; }
   p.x = Math.max(W / 2 + PR, Math.min(W - PR, p.x)); p.y = Math.max(PR, Math.min(H - PR, p.y));
 }
 function hkGoal(s, scorer) {
@@ -902,10 +921,10 @@ const typing = {
     if (s.st !== 'play') return;
     const t = tyPrompt(s, 1); if (!t) return;
     const now = performance.now();
-    if (t.key !== tyCpuK) { tyCpuK = t.key; tyCpuC = 0; tyCpuAt = now + 700 + Math.random() * 500; return; }
+    if (t.key !== tyCpuK) { tyCpuK = t.key; tyCpuC = 0; tyCpuAt = now + lv([1000, 700, 250]) + Math.random() * 500; return; }
     if (now < tyCpuAt) return;
     const L = PROMPTS[t.q][1].length;
-    tyCpuC++; tyCpuAt = now + 260 + Math.random() * 280;
+    tyCpuC++; tyCpuAt = now + lv([440, 260, 120]) + Math.random() * lv([340, 280, 110]);
     hostAct(1, tyCpuC >= L ? { k: 'done', r: t.r, m: 0 } : { k: 'prog', r: t.r, v: tyCpuC / L, m: 0 });
   },
   render() {
@@ -1014,11 +1033,26 @@ function c4Line(b, idx) {
 let c4Last = -1, c4CpuAt = 0;
 function c4Drop(b, c, v) { for (let r = C4R - 1; r >= 0; r--) if (!b[r * C4C + c]) { const nb = [...b]; nb[r * C4C + c] = v; return [nb, r * C4C + c]; } return null; }
 /* CPU：勝てる手 → 相手の勝ちを防ぐ手 → 相手に勝ちを渡さない手（中央寄り）の順に選ぶ */
+/* 盤面の点数（つよい用）：自分の並びが伸びるほど高く、あいての3つ並びは大きく減点 */
+function c4Score(b) {
+  let sc = 0;
+  for (let r = 0; r < C4R; r++) if (b[r * C4C + 3] === 2) sc += 3;
+  for (let r = 0; r < C4R; r++) for (let c = 0; c < C4C; c++) for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) {
+    const re = r + dr * 3, ce = c + dc * 3; if (re < 0 || re >= C4R || ce < 0 || ce >= C4C) continue;
+    let me2 = 0, op = 0; for (let k = 0; k < 4; k++) { const v = b[(r + dr * k) * C4C + c + dc * k]; if (v === 2) me2++; else if (v === 1) op++; }
+    if (me2 && !op) sc += [0, 1, 4, 12][me2];
+    if (op && !me2) sc -= [0, 1, 4, 14][op];
+  }
+  return sc;
+}
 function c4Pick(b) {
   const cols = [3, 2, 4, 1, 5, 0, 6].filter(c => !b[c]);
-  for (const v of [2, 1]) for (const c of cols) { const r = c4Drop(b, c, v); if (c4Line(r[0], r[1])) return c; }
+  /* よわい：勝ちや防ぎを見のがすことがある */
+  for (const v of [2, 1]) for (const c of cols) { const r = c4Drop(b, c, v); if (c4Line(r[0], r[1]) && Math.random() < lv([.45, 1, 1])) return c; }
+  if (CL === 0) return Math.random() < .5 ? cols[0] : cols[rnd(cols.length)];
   const safe = cols.filter(c => { const nb = c4Drop(b, c, 2)[0]; return !cols.some(c2 => { const r2 = c4Drop(nb, c2, 1); return r2 && c4Line(r2[0], r2[1]); }); });
   const pool = safe.length ? safe : cols;
+  if (CL === 2) { let best = pool[0], bs = -1e9; for (const c of pool) { const v = c4Score(c4Drop(b, c, 2)[0]); if (v > bs) { bs = v; best = c; } } return best; }
   return Math.random() < .65 ? pool[0] : pool[rnd(pool.length)];
 }
 const four = {
@@ -1103,7 +1137,19 @@ const hb = {
     if (now < hbCpuAt) return;
     hbCpuAt = 0;
     const ok = HB_ALL.filter(c => s.hist[1].every(h => { const [x, y] = hbJudge(h.g, c); return x === h.h && y === h.b; }));
-    hostAct(1, { k: 'guess', v: ok[rnd(ok.length)] || HB_ALL[0] });
+    let g = ok[rnd(ok.length)] || HB_ALL[0];
+    /* よわい・ふつう：ときどきヒントを無視して勘で予想する */
+    if (Math.random() > lv([.4, .75, 1])) g = HB_ALL[rnd(HB_ALL.length)];
+    /* つよい：答えの候補をいちばん細かく分けられる予想を選ぶ */
+    else if (CL === 2 && ok.length > 2) {
+      let worst = 1e9;
+      for (const c of ok) {
+        const cnt = {}; let mx = 0;
+        for (const t of ok) { const k = hbJudge(c, t).join(); mx = Math.max(mx, cnt[k] = (cnt[k] || 0) + 1); }
+        if (mx < worst) { worst = mx; g = c; }
+      }
+    }
+    hostAct(1, { k: 'guess', v: g });
   },
   act(s, p, a) {
     if (a.k === 'set' && s.ph === 'set' && !s.ready[p] && hbValid(a.v)) {
@@ -1416,10 +1462,10 @@ const curl = {
       const inH = o => cuDist(o) <= CU.HR[0] + CU.R, near = (a, b) => cuDist(a) - cuDist(b);
       const opp = s.stones.filter(o => o.p === 0 && inH(o)).sort(near)[0], mine = s.stones.filter(o => o.p === 1).sort(near)[0];
       let tx = CU.HX, ty = CU.HY, hard = false;
-      if (opp && (!mine || cuDist(opp) < cuDist(mine)) && Math.random() < .6) { tx = opp.x; ty = opp.y; hard = true; }
+      if (opp && (!mine || cuDist(opp) < cuDist(mine)) && Math.random() < lv([.2, .6, .85])) { tx = opp.x; ty = opp.y; hard = true; }
       const d = Math.hypot(tx - CU.SX, ty - CU.SY), v = (-.5 + Math.sqrt(.25 + 2 * d / CU.MU)) * CU.MU;
-      const a = Math.max(-CU.AMAX, Math.min(CU.AMAX, Math.atan2(ty - CU.SY, tx - CU.SX) + (Math.random() - .5) * .035));
-      const pw = Math.max(.05, Math.min(1, v / CU.VMAX * (hard ? 1.45 : 1) * (1 + (Math.random() - .5) * .08)));
+      const a = Math.max(-CU.AMAX, Math.min(CU.AMAX, Math.atan2(ty - CU.SY, tx - CU.SX) + (Math.random() - .5) * lv([.1, .035, .012])));
+      const pw = Math.max(.05, Math.min(1, v / CU.VMAX * (hard ? 1.45 : 1) * (1 + (Math.random() - .5) * lv([.22, .08, .03]))));
       cuCpuPlan = { a, pw }; hostAct(1, { k: 'aim', a, pw });
     }
     if (now >= cuCpuAt && cuCpuPlan) { cuCpuAt = Infinity; hostAct(1, { k: 'shoot', ...cuCpuPlan }); }
@@ -1567,7 +1613,7 @@ const curl = {
 };
 
 const GAMES = { hockey, typing, four, hb, draw, curl };
-Object.defineProperty(window, 'mg', { get: () => ({ S, scene, role, rtt }) });
+Object.defineProperty(window, 'mg', { get: () => ({ S, scene, role, rtt, CL }) });
 
 /* ---------- キー操作 ---------- */
 document.addEventListener('keydown', e => {
@@ -1591,6 +1637,7 @@ document.addEventListener('keydown', e => {
   }
   if (e.key === 'Escape') { if (scene !== 'menu') go('menu'); else if (SOLO) leaveSolo(); return; }
   if (scene === 'menu') {
+    if (e.key === 'Tab' && SOLO) { e.preventDefault(); setLevel(CL + (e.shiftKey ? -1 : 1)); return; }
     if (new RegExp('^[1-' + ORDER.length + ']$').test(e.key)) { menuSel = +e.key - 1; renderMenu(); go(ORDER[menuSel]); }
     else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { menuSel = (menuSel + 1) % ORDER.length; renderMenu(); }
     else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { menuSel = (menuSel + ORDER.length - 1) % ORDER.length; renderMenu(); }
@@ -1609,6 +1656,7 @@ function copyUrl() {
 $('#b-create').onclick = () => host();
 $('#b-join').onclick = () => { showLobby('join'); };
 $('#b-copy').onclick = copyUrl;
+$('#solo-note').onclick = e => { const b = e.target.closest('[data-lv]'); if (b) setLevel(+b.dataset.lv); };
 $('#b-solo').onclick = solo; $('#b-solo2').onclick = solo;
 $('#cards').onclick = e => { const c = e.target.closest('.card'); if (c) { menuSel = +c.dataset.i; renderMenu(); go(ORDER[menuSel]); } };
 $('#in-code').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase(); });
