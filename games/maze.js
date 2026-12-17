@@ -99,6 +99,8 @@ function mzAfter(s, p) {
 defGame('maze', 'board', {
   name: 'かべおき迷路',
   desc: 'かべを置いて、あいての道をぐねぐねに。先に向こう岸に着いたら勝ち。',
+  /* コントローラー：十字キーで進む、A で置く、左ボタンで向きを変える、上ボタンでかべモード */
+  pad: 'keys', padA: 'Enter', padX: ' ', padY: 'w',
   hint: '矢印キーで1マス進む　<kbd>W</kbd> かべを置くモード（矢印で動かし <kbd>Space</kbd> で向きを変え <kbd>Enter</kbd> で置く）　マウスでもOK',
   icon: `<svg viewBox="0 0 240 120"><rect width="240" height="120" fill="#cdeccf"/>${[...Array(5)].map((_, r) => [...Array(9)].map((_, c) => `<rect x="${8 + c * 26}" y="${6 + r * 23}" width="20" height="18" rx="5" fill="#a8dbaa"/>`).join('')).join('')}<rect x="54" y="47" width="48" height="6" rx="3" fill="#ff9a5c" stroke="#3b2350" stroke-width="2"/><rect x="153" y="22" width="6" height="44" rx="3" fill="#ff9a5c" stroke="#3b2350" stroke-width="2"/>${placed(face(0, true), 104, 76, 36)}${placed(face(1), 104, 0, 36)}</svg>`,
   modes: [

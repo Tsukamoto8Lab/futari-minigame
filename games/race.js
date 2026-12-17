@@ -71,7 +71,7 @@ defGame('race', 'move', {
   solo: 'CPU のいちごと競走します。',
   begin(s) {
     s.len = [2000, 3200, 5000][s.opt.len]; s.ob = rnCourse(s); s.r = [rnPack(rnNew()), rnPack(rnNew())]; s.cd = 150; s.rk = s.gid; s.fin = [0, 0];
-    rnMe = null; rnCpu = null; ev(s, 'start');
+    rnMe = null; rnCpu = null; rnKey = ''; ev(s, 'start');
   },
   act(s, p, a) {
     if (a.k === 'pos' && p === 1 && s.st === 'play' && a.rk === s.rk && Array.isArray(a.v)) {
@@ -82,7 +82,7 @@ defGame('race', 'move', {
   },
   tick() {
     const s = S; if (s.st !== 'play') return;
-    if (rnKey !== s.gid + '-' + s.rk) { rnKey = s.gid + '-' + s.rk; rnMe = rnNew(); rnCpu = rnNew(); }
+    if (!rnMe || rnKey !== s.gid + '-' + s.rk) { rnKey = s.gid + '-' + s.rk; rnMe = rnNew(); rnCpu = rnNew(); }
     if (role !== 'host') {
       if (s.cd > 0) return;
       rnStep(rnMe, s, rnInput());
@@ -102,7 +102,7 @@ defGame('race', 'move', {
       addEventListener('keydown', e => { if (scene !== 'race' || e.repeat) return; if (['Space', 'ArrowUp', 'KeyW'].includes(e.code)) rnJump = true; if (['ArrowRight', 'KeyD', 'ShiftLeft', 'ShiftRight'].includes(e.code)) rnDash = true; });
     }
   },
-  build() { rtSetup(RN.W, RN.H, '障害物レースのコース'); const cv = $('#cv'); cv.addEventListener('pointerdown', () => { rnJump = true; }); },
+  build() { rtSetup(RN.W, RN.H, '障害物レースのコース'); rnKey = ''; rnMe = null; const cv = $('#cv'); cv.addEventListener('pointerdown', () => { rnJump = true; }); },
   render() {},
   draw() {
     const s = S, { W, H, LANE, GROUND } = RN, x = rtCtx(W, H); if (!x) return;

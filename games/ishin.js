@@ -181,8 +181,8 @@ defGame('ishin', 'coop', {
         <p class="is-pop">みんなが言いそうな答え：${IS_Q[qi][1].slice(0, 3).map(a => esc(a[0])).join('、')}</p>`;
     }
     const ct = $('#is-ctl');
-    if (ct.dataset.h !== c) {
-      ct.dataset.h = c; ct.innerHTML = c;
+    if (ct.dataset.rh !== c) {
+      ct.dataset.rh = c; ct.innerHTML = c;
       const inp = $('#is-in');
       if (inp) { inp.value = isDraft; inp.oninput = () => { isDraft = inp.value; }; inp.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); isSend(); } }; inp.focus(); }
     }

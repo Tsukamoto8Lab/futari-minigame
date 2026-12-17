@@ -155,7 +155,7 @@ defGame('ms', 'coop', {
       const pv = s.hv[1 - m]; if (i === pv && s.st === 'play' && !SOLO) cls.push('peer', 'peer' + (1 - m));
       const c2 = cls.join(' ');
       if (el.className !== c2) el.className = c2;
-      if (el.dataset.h !== String(html)) { el.dataset.h = String(html); el.innerHTML = html; }
+      if (el.dataset.rh !== String(html)) { el.dataset.rh = String(html); el.innerHTML = html; }
     }
     let flags = 0; s.fl.forEach(f => { if (f) flags++; });
     const hearts = [0, 1, 2].map(k => `<span class="ms-heart${k < s.life ? '' : ' lost'}">♥</span>`).join('');

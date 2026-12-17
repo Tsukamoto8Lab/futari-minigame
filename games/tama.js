@@ -37,15 +37,24 @@ function tmSolve(s, p, ang, tx) {
   }
   return (lo + hi) / 2;
 }
+/* CPU も人と同じように、強さの分だけ「ためて」から投げる（1 フレームで 1/55 ずつたまる） */
 function tmCpu(s) {
-  if (s.cool[1] > 0 || Math.random() > lv([.05, .08, .12])) return;
+  const c = s.cc;
+  if (c) { c.t++; s.cch = Math.min(c.pw, c.t / 55); if (c.t >= c.need) { tmThrow(s, 1, c.a, c.pw); s.cc = null; s.cch = -1; } return; }
+  if (s.cool[1] > 0 || Math.random() > lv([.04, .06, .09])) return;
   const ang = 66 + (Math.random() * 8 - 4);
   const wind = s.wind; if (CL < 2) s.wind = 0; // よわい・ふつうは風を考えない
   let tx = tmBasketX(s), pw = tmSolve(s, 1, ang, tx);
-  if (s.mode === 1 && CL >= 1) { const c = tmCross(s, 1, ang, pw); if (c) { tx = TM.W / 2 + Math.sin((s.f + c[1]) / 90) * 150; pw = tmSolve(s, 1, ang, tx); } }
+  if (s.mode === 1 && CL >= 1) {
+    for (let k = 0; k < 2; k++) {
+      const cr = tmCross(s, 1, ang, pw); if (!cr) break;
+      const ahead = cr[1] + Math.round(clamp(pw, .15, 1) * 55) + 2;
+      tx = TM.W / 2 + Math.sin((s.f + ahead) / 90) * 150; pw = tmSolve(s, 1, ang, tx);
+    }
+  }
   s.wind = wind;
-  pw = clamp(pw + (Math.random() * 2 - 1) * lv([.11, .055, .015]), 0, 1);
-  tmThrow(s, 1, ang, pw);
+  pw = clamp(pw + (Math.random() * 2 - 1) * lv([.11, .055, .015]), .15, 1);
+  s.cc = { a: ang, pw, need: Math.round(pw * 55), t: 0 }; s.cch = 0;
 }
 
 defGame('tama', 'move', {
@@ -63,7 +72,7 @@ defGame('tama', 'move', {
   solo: 'CPU のいちごと対戦します。「つよい」は動くかごや風も計算に入れます。',
   begin(s) {
     const T = [30, 45, 60][s.opt.time];
-    Object.assign(s, { t: T, total: T, pts: [0, 0], px: [150, TM.W - 150], balls: [], cool: [0, 0], wind: 0, f: 0, cd: 150, rs: (s.rs || 0) + 1, pops: [] });
+    Object.assign(s, { t: T, total: T, pts: [0, 0], px: [150, TM.W - 150], balls: [], cool: [0, 0], wind: 0, f: 0, cd: 150, rs: (s.rs || 0) + 1, pops: [], cc: null, cch: -1 });
     ev(s, 'start');
   },
   act(s, p, a) {
@@ -147,6 +156,8 @@ defGame('tama', 'move', {
       x.fillStyle = 'rgba(59,35,80,.15)'; x.beginPath(); x.ellipse(px, GY, 30, 7, 0, 0, 7); x.fill();
       rtFace(x, p, px, GY - 28, 64, s.win === p);
       if (p === m) rtYou(x, px, GY - 70);
+      /* CPU がためている強さ */
+      if (p !== m && s.cch >= 0 && s.st === 'play') { x.fillStyle = 'rgba(59,35,80,.15)'; x.beginPath(); x.roundRect(px - 30, GY + 10, 60, 10, 5); x.fill(); x.fillStyle = COL[p]; x.beginPath(); x.roundRect(px - 30, GY + 10, 60 * s.cch, 10, 5); x.fill(); }
     }
     /* ねらいの点線とため */
     if (s.st === 'play' && s.cd <= 0) {

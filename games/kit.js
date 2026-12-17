@@ -43,6 +43,8 @@ function defGame(id, cat, g) {
   const start = s => { s.gid++; s.st = 'play'; s.win = null; SEC = [null, null]; g.begin(s); };
   const G = {
     name: g.name, desc: g.desc, icon: g.icon, coop: !!g.coop, hint: g.hint,
+    /* コントローラーの設定（games/pad.js が読む） */
+    pad: g.pad, padA: g.padA, padX: g.padX, padY: g.padY, padDir: g.padDir,
     init() {
       const s = { st: 'pick', mode: 0, gid: 0, sc: g.coop ? null : [0, 0], win: null, opt: {} };
       (g.opts || []).forEach(o => { s.opt[o.k] = o.def; });
@@ -93,7 +95,7 @@ function defGame(id, cat, g) {
           <div class="res-k"><button type="button" data-res="again"><kbd>Enter</kbd>もう一度</button><button type="button" data-res="pick"><kbd>Tab</kbd>モードを選び直す</button></div>`;
         if (!r) { r = document.createElement('div'); r.id = 'res'; st.appendChild(r); }
         r.classList.toggle('min', resMin);
-        if (r.dataset.h !== html) { r.dataset.h = html; r.innerHTML = html; }
+        if (r.dataset.rh !== html) { r.dataset.rh = html; r.innerHTML = html; }
       } else if (r) r.remove();
     },
     key(e) {
@@ -117,7 +119,8 @@ function defGame(id, cat, g) {
     tick: g.tick && (() => { if (S && S.st !== 'pick') g.tick(); }),
     draw: g.draw && (() => { if (S && S.st !== 'pick' && $('#stage').dataset.v === 'game') g.draw(); }),
     cpu: g.cpu && (s => { if (s.st === 'play') g.cpu(s); }),
-    sec: g.sec && (() => { if (S && S.st === 'play') g.sec(); }),
+    /* 時間切れで終わったときも、結果をすぐ画面に出す */
+    sec: g.sec && (() => { if (S && S.st === 'play') { g.sec(); if (S.st !== 'play') push(); } }),
   };
   GAMES[id] = G; SCENES.push(id); ORDER.push(id);
   (CATS.find(c => c.key === cat) || CATS[0]).ids.push(id);

@@ -137,7 +137,7 @@ defGame('hilo', 'mind', {
     $('#hl-score').innerHTML = [m, o].map(p => `<div class="hl-p p${p}${s.mode === 0 && s.turn === p && s.st === 'play' ? ' now' : ''}">${face(p, s.win === p)}<span>${youOr(p)}</span><b>${s.bank[p]}</b><small>点</small>${s.mode === 0 && s.turn === p && s.pile ? `<em>+${s.pile} 挑戦中</em>` : ''}${s.mode === 1 && s.streak[p] ? `<em>${s.streak[p]}連続</em>` : ''}</div>`).join(`<div class="hl-goal">${goal}</div>`);
     $('#hl-hist').innerHTML = `<small>これまで</small>${s.hist.slice(0, 6).map(c => hlCard(c, 'mini')).join('')}`;
     const mk = s.gid + '-' + s.cur + '-' + s.hist.length + '-' + s.seen.join('');
-    const mn = $('#hl-main'); if (mn.dataset.k !== mk) { mn.dataset.k = mk; mn.innerHTML = hlCard(s.cur, 'big flipin') + (s.mode === 2 ? `<small class="sub">山札のこり ${52 - s.seen.reduce((x, y) => x + y, 0)}枚</small>` : ''); }
+    const mn = $('#hl-main'); if (mn.dataset.rk !== mk) { mn.dataset.rk = mk; mn.innerHTML = hlCard(s.cur, 'big flipin') + (s.mode === 2 ? `<small class="sub">山札のこり ${52 - s.seen.reduce((x, y) => x + y, 0)}枚</small>` : ''); }
     let msg = '', ctl = '';
     const L = s.last;
     if (s.st === 'over') msg = '決着！';
@@ -155,7 +155,7 @@ defGame('hilo', 'mind', {
       if (s.ph === 'guess' && !s.ready[m]) ctl = (s.mode === 2 ? `<div class="hl-bets"><span>かける点</span>${[1, 2, 3].map(b => `<button type="button" data-bet="${b}" class="${hlBet === b ? 'on' : ''}"><kbd>${b}</kbd>${b}点</button>`).join('')}</div>` : '') + hlBtns();
     }
     $('#hl-msg').innerHTML = msg;
-    const c = $('#hl-ctl'); if (c.dataset.h !== ctl) { c.dataset.h = ctl; c.innerHTML = ctl; }
+    const c = $('#hl-ctl'); if (c.dataset.rh !== ctl) { c.dataset.rh = ctl; c.innerHTML = ctl; }
     $('#hl-count').innerHTML = s.mode === 2 ? `<small>まだ出ていない枚数</small>${[...Array(13)].map((_, i) => `<span class="${4 - s.seen[i] ? '' : 'z'}"><b>${i + 1}</b>${'●'.repeat(4 - s.seen[i])}${'○'.repeat(s.seen[i])}</span>`).join('')}` : '';
   },
   result(s) { return `${youOr(0)} ${s.bank[0]}点　${youOr(1)} ${s.bank[1]}点`; },

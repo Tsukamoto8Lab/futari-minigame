@@ -104,7 +104,7 @@ defGame('sync', 'coop', {
       addEventListener('keydown', e => { if (scene === 'sync' && !e.repeat && ['Space', 'ArrowUp', 'KeyW'].includes(e.code)) { e.preventDefault(); syJump(); } });
     }
   },
-  build() { rtSetup(SY.W, SY.H, 'シンクロジャンプ'); $('#cv').addEventListener('pointerdown', () => syJump()); },
+  build() { rtSetup(SY.W, SY.H, 'シンクロジャンプ'); syLocalKey = ''; $('#cv').addEventListener('pointerdown', () => syJump()); },
   render() {},
   draw() {
     const s = S, { W, H, GY } = SY, x = rtCtx(W, H); if (!x) return;

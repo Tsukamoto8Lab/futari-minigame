@@ -31,6 +31,8 @@ function bmSvg(hot, boom) {
 defGame('bomb', 'quick', {
   name: 'ばくだんパス',
   desc: '問題を解いて、ばくだんをあいてに渡す。いつ爆発するかはだれにも分からない。',
+  /* 矢印コマンドは十字キーをそのまま矢印として使う。ほかはカーソルで数字のボタンを押す */
+  pad: s => s.mode === 1 && s.ph === 'play' ? 'keys' : 'focus',
   hint: 'けいさん：数字を入れて <kbd>Enter</kbd>　矢印：矢印キーか <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>　タイピング：ローマ字で打つ',
   icon: `<svg viewBox="0 0 240 120"><rect width="240" height="120" fill="#ffe3c9"/>${placed(face(0), 10, 60, 50)}${placed(face(1), 180, 60, 50)}<g transform="translate(78 4) scale(.52)">${bmSvg(false).replace(/<svg[^>]*>/, '').replace('</svg>', '')}</g><path d="M60 40 q60 -40 120 0" stroke="#3b2350" stroke-width="3" stroke-dasharray="6 6" fill="none"/></svg>`,
   modes: [
@@ -87,7 +89,7 @@ defGame('bomb', 'quick', {
     });
     const bb = $('#bm-bomb');
     const bk = s.ph + s.hot + s.hold + s.booms;
-    if (bb.dataset.k !== bk) { bb.dataset.k = bk; bb.innerHTML = bmSvg(s.hot, s.ph === 'boom'); }
+    if (bb.dataset.rk !== bk) { bb.dataset.rk = bk; bb.innerHTML = bmSvg(s.hot, s.ph === 'boom'); }
     bb.className = 'bm-bomb ' + (s.ph === 'boom' ? 'mid' : s.hold === m ? 'left' : 'right');
     let t = '';
     if (s.ph === 'play' && s.st === 'play') {
@@ -102,7 +104,7 @@ defGame('bomb', 'quick', {
       }
       if (!mine) t = `<div class="bm-wait">${t}<p>${chip(s.hold)} が解いています…</p></div>`;
     }
-    const tk = $('#bm-task'); if (tk.dataset.h !== t) { tk.dataset.h = t; tk.innerHTML = t; }
+    const tk = $('#bm-task'); if (tk.dataset.rh !== t) { tk.dataset.rh = t; tk.innerHTML = t; }
     $('#bm-msg').innerHTML = s.st === 'over' ? '' : s.ph === 'boom' ? `ドカーン！ ${s.lastBoom === m ? 'あなた' : chip(s.lastBoom)} のハートが1つ減った` : mine ? `ばくだんを持っています！ ${['問題を解いて', '矢印のとおりに押して', 'ことばを打って'][s.mode]}あいてに渡そう${s.hot ? '　<b class="bm-warn">あぶない！</b>' : ''}` : `${chip(s.hold)} がばくだんを持っています${s.hot ? '　<b class="bm-warn">あぶない！</b>' : ''}`;
   },
   result(s) { return `パスした回数 ${s.passes}回`; },

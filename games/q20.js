@@ -167,7 +167,7 @@ defGame('q20', 'mind', {
     /* 質問と答えの記録 */
     const log = s.log.map(L => `<div class="q2-row${L.g ? ' g' : ''}"><div class="q2-b a">${face(asker)}<span>${L.g ? '答え：' : ''}${esc(fromCodes(L.t, 40))}</span></div>${L.a != null ? `<div class="q2-b s r${L.a}"><span>${Q20_A[L.a]}</span>${face(setter, L.a === 4)}</div>` : ''}</div>`).join('');
     const lg = $('#q2-log'), lk = s.log.length + '-' + s.log.map(L => L.a).join() + s.ph;
-    if (lg.dataset.k !== lk) { lg.dataset.k = lk; lg.innerHTML = log || `<p class="q2-empty">${s.ph === 'pick' ? `${chip(setter)} がお題を決めています…` : 'まだ質問はありません。右の例を参考に、最初の質問をしてみよう'}</p>`; lg.scrollTop = lg.scrollHeight; }
+    if (lg.dataset.rk !== lk) { lg.dataset.rk = lk; lg.innerHTML = log || `<p class="q2-empty">${s.ph === 'pick' ? `${chip(setter)} がお題を決めています…` : 'まだ質問はありません。右の例を参考に、最初の質問をしてみよう'}</p>`; lg.scrollTop = lg.scrollHeight; }
     /* 操作 */
     let c = '';
     if (s.ph === 'pick') {
@@ -195,9 +195,9 @@ defGame('q20', 'mind', {
       c = `<div class="q2-end"><p>${s.got ? `${chip(asker)} が当てた！` : `時間（回数）切れ… ${chip(setter)} の勝ち`}</p><p>お題は <b>${esc(fromCodes(s.ans, 30))}</b> でした</p>${s.st === 'play' ? `<button type="button" class="b-lemon" data-next="1">${s.rd >= s.rounds ? '結果を見る' : '次の回へ（出題を交代）'}</button>` : ''}</div>`;
     }
     const ct = $('#q2-ctl'), ck = c + (document.activeElement && document.activeElement.id);
-    if (ct.dataset.h !== c) {
+    if (ct.dataset.rh !== c) {
       const had = document.activeElement && (document.activeElement.id === 'q2-in' || document.activeElement.id === 'q2-free');
-      ct.dataset.h = c; ct.innerHTML = c;
+      ct.dataset.rh = c; ct.innerHTML = c;
       const inp = $('#q2-in'); if (inp) { inp.oninput = () => { q20Draft = inp.value; }; inp.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); q20Send(SOLO ? 'guess' : 'q'); } }; if (had || (!iSet && s.ph === 'ask')) inp.focus(); }
       const fr = $('#q2-free'); if (fr) fr.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); ct.querySelector('[data-setfree]').click(); } };
     }
@@ -205,7 +205,7 @@ defGame('q20', 'mind', {
     const canAsk = !iSet && s.ph === 'ask';
     const side = SOLO ? `<h3>質問する（クリック）</h3><div class="q2-exs">${Q20_Q.map((q, i) => `<button type="button" data-ex="1" data-q="${i}"${canAsk && !s.log.some(L => L.q === i) ? '' : ' disabled'}>${q}</button>`).join('')}</div>`
       : `<h3>質問の例${canAsk ? '（クリックで送る）' : ''}</h3>${Q20_EX.map(([h, qs]) => `<p class="q2-exh">${h}</p><div class="q2-exs">${qs.map(q => `<button type="button" data-ex="1"${canAsk ? '' : ' disabled'}>${q}</button>`).join('')}</div>`).join('')}<p class="q2-tip">コツ：はじめは「生き物？」「食べ物？」のように大きく分けて、だんだん細かくしていくと当てやすい。</p>`;
-    const sd = $('#q2-side'); if (sd.dataset.h !== side) { sd.dataset.h = side; sd.innerHTML = side; }
+    const sd = $('#q2-side'); if (sd.dataset.rh !== side) { sd.dataset.rh = side; sd.innerHTML = side; }
   },
   result(s) { return `${youOr(0)} ${s.pts[0]}点　${youOr(1)} ${s.pts[1]}点`; },
   key(e, inInput) {

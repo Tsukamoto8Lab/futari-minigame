@@ -105,7 +105,7 @@ defGame('flash', 'quick', {
     if (s.round !== flRound) { flRound = s.round; flIn = ''; flSeq = []; }
     $('#fl-top').innerHTML = `<span class="fl-p p${m}">${face(m, s.win === m)}あなた<b>${s.pts[m]}</b></span><span class="fl-r">${s.round} / ${s.rounds} 問目${s.ph === 'answer' ? `　のこり <b>${s.left}</b>秒` : ''}</span><span class="fl-p p${o}">${face(o, s.win === o)}${NAMES[o]}<b>${s.pts[o]}</b></span>`;
     const scr = $('#fl-scr'); let h = '', key = s.round + s.ph + s.si;
-    if (s.mode === 0) h = s.ph === 'show' ? `<div class="fl-num">${s.q.d.join('')}</div>` : s.ph === 'reveal' ? `<div class="fl-num ans">${s.q.d.join('')}</div>` : '<div class="fl-q">さっきの数字は？</div>';
+    if (s.mode === 0) h = s.ph === 'show' ? `<div class="fl-num" style="--n:${s.q.d.length}">${s.q.d.join('')}</div>` : s.ph === 'reveal' ? `<div class="fl-num ans" style="--n:${s.q.d.length}">${s.q.d.join('')}</div>` : '<div class="fl-q">さっきの数字は？</div>';
     if (s.mode === 1) {
       const field = `<div class="fl-items">${s.q.items.map(([k, x, y]) => `<span style="left:${4 + x * 16 + (y * 7 % 5)}%;top:${4 + y * 19 + (x * 3 % 4)}%">${flIcon(k)}</span>`).join('')}</div>`;
       if (s.ph === 'show') h = field;
@@ -121,7 +121,7 @@ defGame('flash', 'quick', {
       else if (s.ph === 'answer') h = `<p class="fl-cap">同じ順にたたこう　${flSeq.length} / ${s.q.seq.length}</p>` + h;
       else h = `<p class="fl-cap">答え：${s.q.seq.map(i => ML_LAB[i].split(' ')[0]).join(' → ')}</p>` + h;
     }
-    if (scr.dataset.k !== key) { scr.dataset.k = key; scr.innerHTML = h; scr.className = 'fl-scr m' + s.mode + ' ' + s.ph; }
+    if (scr.dataset.rk !== key) { scr.dataset.rk = key; scr.innerHTML = h; scr.className = 'fl-scr m' + s.mode + ' ' + s.ph; }
     let msg = '';
     if (s.ph === 'show') msg = '覚えて！';
     else if (s.ph === 'answer') msg = SEC[m] != null || s.ready[m] ? 'あいての答えを待っています…' : s.ready[o] ? `${chip(o)} はもう答えました！` : '答えを入力してください';
@@ -129,7 +129,7 @@ defGame('flash', 'quick', {
     $('#fl-msg').innerHTML = msg;
     let inp = '';
     if (s.mode !== 2 && s.ph === 'answer' && !s.ready[m]) inp = `<div class="fl-disp">${esc(flIn) || '<span>_</span>'}</div><div class="fl-keys">${[7, 8, 9, 4, 5, 6, 1, 2, 3, 'けす', 0, 'OK'].map(k => `<button type="button" data-k="${k}" class="${k === 'OK' ? 'b-lemon' : ''}">${k}</button>`).join('')}</div>`;
-    const fi = $('#fl-in'); if (fi.dataset.h !== inp) { fi.dataset.h = inp; fi.innerHTML = inp; }
+    const fi = $('#fl-in'); if (fi.dataset.rh !== inp) { fi.dataset.rh = inp; fi.innerHTML = inp; }
   },
   result(s) { return `${youOr(0)} ${s.pts[0]}点　${youOr(1)} ${s.pts[1]}点`; },
   key(e) {
@@ -164,8 +164,10 @@ addCss(`
 .fl-r b{font:22px var(--pop);color:var(--ichigo)}
 .fl-scr{position:relative;min-height:260px;border:4px solid #3b2350;border-radius:30px;box-shadow:0 8px 0 var(--line);display:grid;place-items:center;padding:18px;overflow:hidden;
   background:radial-gradient(circle at 15% 20%,rgba(255,216,77,.5) 0 2px,transparent 3px) 0 0/70px 70px,radial-gradient(circle at 60% 70%,rgba(255,255,255,.4) 0 1.5px,transparent 2.5px) 0 0/50px 50px,#2f2346;color:#fffdfa}
-.fl-num{font:clamp(40px,8vw,84px)/1 var(--pop);letter-spacing:.12em;color:#fffdfa;text-shadow:0 0 18px rgba(255,216,77,.8),0 5px 0 #ff6f9f;animation:pop .3s cubic-bezier(.3,1.6,.6,1)}
-.fl-num.ans{color:var(--lemon);text-shadow:0 4px 0 #3b2350;font-size:clamp(32px,6vw,60px)}
+/* 桁が多いときは、枠の幅に収まるまで文字を小さくする */
+.fl-scr{container-type:inline-size}
+.fl-num{font:min(clamp(40px,8vw,84px),calc((100cqw - 40px) / (var(--n,6) * .92)))/1 var(--pop);white-space:nowrap;letter-spacing:.12em;color:#fffdfa;text-shadow:0 0 18px rgba(255,216,77,.8),0 5px 0 #ff6f9f;animation:pop .3s cubic-bezier(.3,1.6,.6,1)}
+.fl-num.ans{color:var(--lemon);text-shadow:0 4px 0 #3b2350;font-size:min(clamp(32px,6vw,60px),calc((100cqw - 40px) / (var(--n,6) * .92)))}
 .fl-q{font:clamp(20px,3vw,28px)/1.4 var(--pop);display:flex;align-items:center;gap:12px;text-align:center}
 .fl-q.over{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fffdfa;color:#3b2350;border-radius:22px;padding:8px 20px;border:3px solid #3b2350}
 .fl-big{width:56px;height:56px}

@@ -24,6 +24,8 @@ function mlLife(s) { const t = s.total - s.t; return s.mode === 2 ? Math.max(550
 defGame('mole', 'quick', {
   name: 'もぐらたたき対決',
   desc: '出てきたもぐらを、先にたたいたほうの得点。早い者勝ち！',
+  /* コントローラー：スティック（十字キー）を倒した向きの穴を選び、A でたたく。倒さないと真ん中 */
+  padDir: (dx, dy) => document.querySelector(`[data-h="${(dy + 1) * 3 + dx + 1}"]`),
   hint: '<kbd>7</kbd><kbd>8</kbd><kbd>9</kbd>/<kbd>4</kbd><kbd>5</kbd><kbd>6</kbd>/<kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> か <kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd>/<kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>/<kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd> でたたく（クリックでもOK）',
   icon: `<svg viewBox="0 0 240 120"><rect width="240" height="120" fill="#a6e29a"/><circle cx="30" cy="20" r="3" fill="#fff" opacity=".6"/><circle cx="200" cy="30" r="3" fill="#fff" opacity=".6"/>${[40, 120, 200].map((x, i) => `<ellipse cx="${x}" cy="96" rx="32" ry="12" fill="#5b4033"/>${i !== 2 ? `<g transform="translate(${x - 22} ${i ? 40 : 52}) scale(.37)">${mlFace(i ? 2 : 1).replace('<svg viewBox="0 -10 120 130">', '').replace('</svg>', '')}</g>` : ''}<path d="M${x - 32} 96 a32 12 0 0 0 64 0" fill="#a6e29a"/>`).join('')}</svg>`,
   modes: [
@@ -98,7 +100,7 @@ defGame('mole', 'quick', {
     $('#ml-cd').hidden = !(s.cd > 0 && s.st === 'play');
     document.querySelectorAll('.ml-hole').forEach((el, i) => {
       const ty = s.h[i], mm = el.querySelector('.ml-m');
-      if (mm.dataset.k !== ty + '-' + s.id[i]) { mm.dataset.k = ty + '-' + s.id[i]; mm.innerHTML = ty ? mlFace(ty) : mm.innerHTML; }
+      if (mm.dataset.rk !== ty + '-' + s.id[i]) { mm.dataset.rk = ty + '-' + s.id[i]; mm.innerHTML = ty ? mlFace(ty) : mm.innerHTML; }
       el.classList.toggle('up', ty > 0 && s.by[i] < 0);
       el.classList.toggle('bonk', ty > 0 && s.by[i] >= 0);
     });
